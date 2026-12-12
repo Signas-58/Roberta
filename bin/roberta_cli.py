@@ -1,0 +1,292 @@
+"""Roberta SE Toolkit — Unified Command Line Interface."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+# Ensure toolkit root is importable regardless of current working directory
+TOOLKIT_ROOT = Path(__file__).resolve().parent.parent
+if str(TOOLKIT_ROOT) not in sys.path:
+    sys.path.insert(0, str(TOOLKIT_ROOT))
+
+from engine.context_manager import (
+    append_progress,
+    create_part_plan,
+    init_context,
+    log_decision,
+)
+from engine.drift_auditor import audit_project, format_audit_report
+from engine.grid_generator import generate_blueprint_grid
+from engine.pattern_learner import compile_dna_markdown, scan_repository
+from engine.sketch_renderer import load_callouts_file, render_ui_sketch
+
+
+def cmd_init(args: argparse.Namespace) -> int:
+    written = init_context(Path(args.path), project_name=args.name, force=args.force)
+    if written:
+        print("Initialized .se-context files:")
+        for p in written:
+            print(f"  + {p}")
+    else:
+        print("All .se-context files already exist (use --force to overwrite).")
+    return 0
+
+
+def cmd_plan(args: argparse.Namespace) -> int:
+    plan_path = create_part_plan(
+        project_root=Path(args.path),
+        part_id=args.part,
+        title=args.title,
+        scope=args.scope or "",
+        project_name=args.name,
+        force=args.force,
+    )
+    print(f"Created modular implementation plan: {plan_path}")
+    return 0
+
+
+def cmd_track(args: argparse.Namespace) -> int:
+    progress_path = append_progress(
+        project_root=Path(args.path),
+        section=args.section,
+        entry=args.entry,
+    )
+    print(f"Updated progress log: {progress_path}")
+    return 0
+
+
+def cmd_decide(args: argparse.Namespace) -> int:
+    decisions_path = log_decision(
+        project_root=Path(args.path),
+        title=args.title,
+        decision=args.decision,
+        rationale=args.rationale,
+        alternatives=args.alternatives or "None documented.",
+    )
+    print(f"Logged ADR in: {decisions_path}")
+    return 0
+
+
+def cmd_learn(args: argparse.Namespace) -> int:
+    profiles = [scan_repository(Path(repo)) for repo in args.repos]
+    out_dir = Path(args.out) if args.out else (TOOLKIT_ROOT / "dna")
+    outputs = compile_dna_markdown(profiles, out_dir)
+    print(f"Learned engineering DNA from {len(profiles)} repo(s):")
+    for p in outputs:
+        print(f"  + {p}")
+    return 0
+
+
+def cmd_grid(args: argparse.Namespace) -> int:
+    out_path = Path(args.out) if args.out else (TOOLKIT_ROOT / "assets" / "blueprint-grid.png")
+    generated = generate_blueprint_grid(out_path, width=args.width, height=args.height)
+    print(f"Generated blueprint grid: {generated}")
+    return 0
+
+
+def cmd_sketch(args: argparse.Namespace) -> int:
+    callouts = load_callouts_file(Path(args.callouts)) if args.callouts else None
+    out_path = render_ui_sketch(
+        input_image=Path(args.input),
+        output_path=Path(args.output),
+        title=args.title,
+        subtitle=args.subtitle,
+        callouts=callouts,
+        grid_path=Path(args.grid) if args.grid else None,
+    )
+    print(f"Rendered Blueprint UI Sketch: {out_path}")
+    return 0
+
+
+def cmd_diagram(args: argparse.Namespace) -> int:
+    script = TOOLKIT_ROOT / "engine" / "diagram_generator.js"
+    cmd = [
+        "node",
+        str(script),
+        "--project",
+        str(Path(args.path).resolve()),
+        "--out-dir",
+        str(Path(args.out).resolve()),
+        "--name",
+        args.name,
+    ]
+    if args.title:
+        cmd.extend(["--title", args.title])
+    if args.spec:
+        cmd.extend(["--spec", str(Path(args.spec).resolve())])
+
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if proc.stdout:
+        print(proc.stdout.strip())
+    if proc.returncode != 0:
+        if proc.stderr:
+            print(proc.stderr.strip(), file=sys.stderr)
+        return proc.returncode
+    return 0
+
+
+def cmd_audit(args: argparse.Namespace) -> int:
+    result = audit_project(Path(args.path))
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        print(format_audit_report(result))
+    return 1 if result["status"] == "FAIL" else 0
+
+
+def cmd_tour(args: argparse.Namespace) -> int:
+    project_root = Path(args.path).resolve()
+    se_dir = project_root / ".se-context"
+    print(f"=== Roberta Tech-Lead Onboarding Tour: {project_root.name} ===")
+
+    if not se_dir.exists():
+        print("No .se-context/ found yet. Run `roberta_cli.py init` first.")
+        return 1
+
+    # Summarize SPEC, PROGRESS pending items, and existing plans
+    spec_file = se_dir / "SPEC.md"
+    if spec_file.exists():
+        spec_lines = [
+            ln.strip()
+            for ln in spec_file.read_text(encoding="utf-8").splitlines()
+            if ln.strip() and not ln.startswith("#") and not ln.startswith(">")
+        ]
+        if spec_lines:
+            print(f"\nVision: {spec_lines[0]}")
+
+    arch_file = se_dir / "ARCHITECTURE.md"
+    if arch_file.exists():
+        modules = re.findall(r"^\|\s*\*\*([^*]+)\*\*\s*\|([^|]+)\|", arch_file.read_text(encoding="utf-8"), re.MULTILINE)
+        if modules:
+            print("\nTop Critical Modules:")
+            for mod_name, resp in modules[:3]:
+                print(f"  - {mod_name.strip()}: {resp.strip()}")
+
+    progress_file = se_dir / "PROGRESS.md"
+    if progress_file.exists():
+        pending = re.findall(r"^- \[ \] .+$", progress_file.read_text(encoding="utf-8"), re.MULTILINE)
+        print(f"\nNext Active / Pending Tasks ({len(pending)} found):")
+        for item in pending[:5]:
+            print(f"  {item}")
+
+    plans_dir = se_dir / "plans"
+    if plans_dir.exists():
+        plan_files = sorted(p.name for p in plans_dir.glob("PART-*.md"))
+        if plan_files:
+            print(f"\nTracked Part Plans: {', '.join(plan_files)}")
+
+    if args.with_diagram:
+        out_dir = project_root / "docs" / "diagrams"
+        diag_args = argparse.Namespace(
+            path=str(project_root),
+            out=str(out_dir),
+            name="architecture",
+            title="",
+            spec="",
+        )
+        print("")
+        return cmd_diagram(diag_args)
+
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="roberta",
+        description="Roberta — Global Software Engineering Companion & Blueprint Sketch Toolkit",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    # init
+    p_init = sub.add_parser("init", help="Initialize .se-context/ living docs in a project")
+    p_init.add_argument("--path", default=".", help="Target project directory (default: .)")
+    p_init.add_argument("--name", default=None, help="Project display name")
+    p_init.add_argument("--force", action="store_true", help="Overwrite existing .se-context files")
+    p_init.set_defaults(func=cmd_init)
+
+    # plan
+    p_plan = sub.add_parser("plan", help="Create a Part A..N modular implementation plan")
+    p_plan.add_argument("--part", required=True, help="Part identifier (e.g., A, B, C)")
+    p_plan.add_argument("--title", required=True, help="Short module title")
+    p_plan.add_argument("--scope", default="", help="Optional bullet scope summary")
+    p_plan.add_argument("--path", default=".", help="Target project directory (default: .)")
+    p_plan.add_argument("--name", default=None, help="Project display name")
+    p_plan.add_argument("--force", action="store_true", help="Overwrite existing plan file")
+    p_plan.set_defaults(func=cmd_plan)
+
+    # track
+    p_track = sub.add_parser("track", help="Append an entry to .se-context/PROGRESS.md")
+    p_track.add_argument("--section", default="Completed", help="Section name")
+    p_track.add_argument("--entry", required=True, help="Progress entry text")
+    p_track.add_argument("--path", default=".", help="Target project directory (default: .)")
+    p_track.set_defaults(func=cmd_track)
+
+    # decide
+    p_decide = sub.add_parser("decide", help="Log an Architecture Decision Record (ADR)")
+    p_decide.add_argument("--title", required=True, help="ADR title")
+    p_decide.add_argument("--decision", required=True, help="What was decided")
+    p_decide.add_argument("--rationale", required=True, help="Why this choice was made")
+    p_decide.add_argument("--alternatives", default="", help="Alternatives considered")
+    p_decide.add_argument("--path", default=".", help="Target project directory (default: .)")
+    p_decide.set_defaults(func=cmd_decide)
+
+    # learn
+    p_learn = sub.add_parser("learn", help="Scan reference repos and compile coding/UI DNA")
+    p_learn.add_argument("--repos", nargs="+", required=True, help="One or more repository paths to scan")
+    p_learn.add_argument("--out", default=None, help="Output directory for DNA files (default: <roberta>/dna)")
+    p_learn.set_defaults(func=cmd_learn)
+
+    # grid
+    p_grid = sub.add_parser("grid", help="Generate the #0B192C blueprint engineering grid canvas")
+    p_grid.add_argument("--out", default=None, help="Output PNG path")
+    p_grid.add_argument("--width", type=int, default=1920, help="Canvas width in px")
+    p_grid.add_argument("--height", type=int, default=1080, help="Canvas height in px")
+    p_grid.set_defaults(func=cmd_grid)
+
+    # sketch
+    p_sketch = sub.add_parser("sketch", help="Convert UI screenshot into a Blueprint Ink Sketch")
+    p_sketch.add_argument("--input", required=True, help="Input screenshot PNG/JPG path")
+    p_sketch.add_argument("--output", required=True, help="Output Blueprint Sketch PNG path")
+    p_sketch.add_argument("--title", default="UI BLUEPRINT WIREFRAME", help="Header title")
+    p_sketch.add_argument("--subtitle", default="ROBERTA SCRIBBLE-SKETCH RENDER", help="Header subtitle")
+    p_sketch.add_argument("--callouts", default=None, help="Optional JSON file with [{label, x, y, w, h}] callouts")
+    p_sketch.add_argument("--grid", default=None, help="Optional custom blueprint grid PNG path")
+    p_sketch.set_defaults(func=cmd_sketch)
+
+    # diagram
+    p_diagram = sub.add_parser("diagram", help="Generate Rough.js / Excalidraw system connector map")
+    p_diagram.add_argument("--path", default=".", help="Target project directory (default: .)")
+    p_diagram.add_argument("--out", default="docs/diagrams", help="Output directory for .excalidraw + .svg")
+    p_diagram.add_argument("--name", default="architecture", help="Base filename without extension")
+    p_diagram.add_argument("--title", default="", help="Optional custom diagram title")
+    p_diagram.add_argument("--spec", default="", help="Optional custom JSON graph spec file")
+    p_diagram.set_defaults(func=cmd_diagram)
+
+    # audit
+    p_audit = sub.add_parser("audit", help="Audit codebase & dependencies against ARCHITECTURE.md")
+    p_audit.add_argument("--path", default=".", help="Target project directory (default: .)")
+    p_audit.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+    p_audit.set_defaults(func=cmd_audit)
+
+    # tour
+    p_tour = sub.add_parser("tour", help="Generate tech-lead onboarding summary for a project")
+    p_tour.add_argument("--path", default=".", help="Target project directory (default: .)")
+    p_tour.add_argument("--with-diagram", action="store_true", help="Also regenerate docs/diagrams/architecture.svg")
+    p_tour.set_defaults(func=cmd_tour)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

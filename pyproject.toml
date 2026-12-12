@@ -1,0 +1,18 @@
+[project]
+name = "roberta-se-toolkit"
+version = "0.1.0"
+description = "Roberta — Global Software Engineering Companion, Context Engine & Blueprint Scribble-Sketch Toolkit for Google Antigravity"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pillow>=10.4.0",
+    "opencv-python-headless>=4.10.0.84",
+    "numpy>=2.0.0",
+    "pyyaml>=6.0.2",
+]
+
+[project.scripts]
+roberta = "bin.roberta_cli:main"
+
+[tool.uv]
+package = false

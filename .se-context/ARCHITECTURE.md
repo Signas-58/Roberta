@@ -1,0 +1,25 @@
+# Roberta — Architecture (`ARCHITECTURE.md`)
+
+> **Last Updated:** 2026-12-10  
+> **Managed by:** Roberta SE Toolkit
+
+## 1. System Overview
+Roberta is structured as a portable **Google Antigravity Plugin** backed by a lightweight **Python 3.11+ / Node.js 22** CLI engine. The source repository (`c:\Workspace\Roberta`) is synced globally into `~/.gemini/config/plugins/roberta/` so it activates across all workspaces.
+
+## 2. Module Map & Boundaries
+| Module | Responsibility | Entry Point / Key Files | Dependencies |
+| :--- | :--- | :--- | :--- |
+| **CLI Orchestrator** | Unified command router for context, plans, DNA, sketches, diagrams, and audits | `bin/roberta_cli.py` | Python stdlib + `engine.*` |
+| **Context Manager** | Scaffolds & updates `.se-context/*.md` and `plans/PART-*.md` | `engine/context_manager.py`, `templates/*.tpl` | Python stdlib |
+| **Pattern Learner** | Scans reference repos to extract stack, folder, and UI token DNA | `engine/pattern_learner.py` | Python stdlib |
+| **Grid Generator** | Deterministically generates the `#0B192C` engineering grid canvas | `engine/grid_generator.py` | `pillow`, `numpy` |
+| **Sketch Renderer** *(Part B)* | Converts UI screenshots into blueprint ink wireframes | `engine/sketch_renderer.py` | `pillow`, `opencv-python-headless`, `numpy` |
+| **Diagram Generator** *(Part B)* | Emits `.excalidraw` JSON and Rough.js Blueprint SVGs | `engine/diagram_generator.js` | Node.js, `roughjs` |
+| **Drift Auditor** *(Part B)* | Detects undocumented routes, dep drift, and secret risks | `engine/drift_auditor.py` | Python stdlib |
+| **Antigravity Plugin** | Global rules, modular planning gates, on-demand skills & installer | `plugin.json`, `rules/AGENTS.md`, `skills/*/SKILL.md`, `scripts/install_global.ps1` | Antigravity Plugin Loader |
+
+## 3. Data & Execution Flow
+1. User/Agent invokes `roberta_cli.py <subcommand>` (or an Antigravity skill triggers it).
+2. `init` / `plan` / `track` / `decide` read `templates/*.tpl` and mutate `.se-context/` in the target workspace.
+3. `learn` traverses approved reference repositories (skipping `.env*`/secret files) and writes `dna-profile.json`, `frontend-dna.md`, and `backend-dna.md`.
+4. *(Part B)* `sketch` and `diagram` render visual assets on `assets/blueprint-grid.png` for `docs/USER_MANUAL.md`.

@@ -1,0 +1,10 @@
+{
+  "name": "roberta-diagram-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rough.js and Excalidraw blueprint diagram engine for Roberta SE Toolkit",
+  "type": "module",
+  "dependencies": {
+    "roughjs": "^4.6.6"
+  }
+}

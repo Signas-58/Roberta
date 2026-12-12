@@ -1,5 +1,35 @@
 # Roberta
 
 <p align="center">
-  <img src="assets/roberta.png" alt="Roberta" />
+  <img src="assets/roberta.png" alt="Roberta" width="420" />
 </p>
+
+**Roberta** is a global Software Engineering (SE) Companion, Context Engine, and Blueprint Scribble-Sketch Toolkit packaged as a native **Google Antigravity Plugin**.
+
+She replaces ad-hoc "vibe coding" with disciplined, spec-driven software engineering across every repository you open:
+
+- **Modular Part-by-Part Planning (`Part A` → `Part N`):** Decomposes work into decoupled modules and pauses for your review and approval before writing code.
+- **Coding & UI Design DNA Learner:** Scans your reference repos to extract recurring folder conventions, libraries, and color/CSS tokens (strictly ignoring `.env*` and secret files).
+- **Living `.se-context/` Documentation:** Maintains `SPEC.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `DECISIONS.md`, and `plans/PART-*.md`.
+- **Blueprint Scribble-Sketch & Rough.js Engine:** Transforms UI screenshots into `#0B192C` loose-ink wireframes and generates editable `.excalidraw` + Rough.js Blueprint `.svg` system connector maps.
+- **Architecture Drift & Secret Auditor:** Flags undocumented modules/routes and catches accidental hardcoded secrets.
+
+## Architecture
+
+![Roberta System Connector Map](docs/diagrams/architecture.svg)
+
+## Quick Start
+
+```powershell
+# 1. Install Python & Node dependencies
+uv sync
+Set-Location engine; npm.cmd install; Set-Location ..
+
+# 2. Install Roberta globally as an Antigravity Plugin
+powershell -ExecutionPolicy Bypass -File scripts\install_global.ps1
+
+# 3. Verify everything passes
+.venv\Scripts\python.exe scripts\verify_roberta.py
+```
+
+Read the full **[User Manual](docs/USER_MANUAL.md)** for CLI commands, Antigravity skills (`se-init`, `se-plan`, `se-track`, `se-manual`, `se-tour`), and troubleshooting.
