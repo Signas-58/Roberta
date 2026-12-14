@@ -1,0 +1,422 @@
+[
+  {
+    "name": "aegis-10",
+    "path": "C:\\Workspace\\aegis-10",
+    "scanned_on": "2026-12-14",
+    "stacks": [
+      "Python"
+    ],
+    "top_level_dirs": [
+      "weltrade"
+    ],
+    "file_extensions": {
+      ".py": 13,
+      ".md": 5,
+      ".jpg": 2,
+      ".txt": 1,
+      ".png": 1,
+      ".bat": 1,
+      ".csv": 1,
+      ".log": 1
+    },
+    "node_dependencies": [],
+    "node_dev_dependencies": [],
+    "python_dependencies": [
+      "MetaTrader5",
+      "pandas",
+      "pandas-ta",
+      "python-dotenv",
+      "pytz",
+      "websockets"
+    ],
+    "api_routes": [],
+    "component_dirs": [],
+    "top_hex_colors": [],
+    "css_variables": {}
+  },
+  {
+    "name": "aegisBTC",
+    "path": "C:\\Workspace\\aegisBTC",
+    "scanned_on": "2026-12-14",
+    "stacks": [
+      "Python"
+    ],
+    "top_level_dirs": [
+      "assets",
+      "models",
+      "tests"
+    ],
+    "file_extensions": {
+      ".py": 15,
+      ".joblib": 5,
+      ".md": 3,
+      ".txt": 1,
+      ".bat": 1,
+      ".jpg": 1,
+      ".png": 1
+    },
+    "node_dependencies": [],
+    "node_dev_dependencies": [],
+    "python_dependencies": [
+      "MetaTrader5",
+      "joblib",
+      "numpy",
+      "pandas",
+      "pytest",
+      "python-dotenv",
+      "requests",
+      "scikit-learn",
+      "websockets"
+    ],
+    "api_routes": [],
+    "component_dirs": [],
+    "top_hex_colors": [],
+    "css_variables": {}
+  },
+  {
+    "name": "friday-tony-stark-demo",
+    "path": "C:\\Workspace\\friday-tony-stark-demo",
+    "scanned_on": "2026-12-14",
+    "stacks": [
+      "Python"
+    ],
+    "top_level_dirs": [
+      "friday",
+      "media",
+      "static"
+    ],
+    "file_extensions": {
+      ".py": 22,
+      ".db": 1,
+      ".toml": 1,
+      ".md": 1,
+      ".bat": 1,
+      ".lock": 1,
+      ".png": 1,
+      ".js": 1,
+      ".html": 1,
+      ".css": 1
+    },
+    "node_dependencies": [],
+    "node_dev_dependencies": [],
+    "python_dependencies": [
+      "fastmcp",
+      "httpx"
+    ],
+    "api_routes": [],
+    "component_dirs": [],
+    "top_hex_colors": [
+      "#FFF",
+      "#FFFFFF",
+      "#030812",
+      "#00F0FF",
+      "#FFB800",
+      "#FF3C3C",
+      "#E0F2FE",
+      "#7DD3FC"
+    ],
+    "css_variables": {
+      "--bg-color": "#030812",
+      "--panel-bg": "rgba(6, 18, 36, 0.45)",
+      "--panel-border": "rgba(0, 240, 255, 0.15)",
+      "--neon-cyan": "#00f0ff",
+      "--neon-gold": "#ffb800",
+      "--neon-red": "#ff3c3c",
+      "--text-primary": "#e0f2fe",
+      "--text-secondary": "#7dd3fc",
+      "--glow-shadow": "0 0 15px rgba(0, 240, 255, 0.3)",
+      "--glow-shadow-heavy": "0 0 25px rgba(0, 240, 255, 0.6)"
+    }
+  },
+  {
+    "name": "portfolio",
+    "path": "C:\\Workspace\\portfolio",
+    "scanned_on": "2026-12-14",
+    "stacks": [
+      "Next.js",
+      "Tailwind CSS",
+      "TypeScript"
+    ],
+    "top_level_dirs": [
+      "public",
+      "src"
+    ],
+    "file_extensions": {
+      ".tsx": 18,
+      ".svg": 5,
+      ".ts": 4,
+      ".json": 3,
+      ".md": 2,
+      ".pdf": 2,
+      ".mjs": 1,
+      ".tsbuildinfo": 1,
+      ".jpg": 1,
+      ".png": 1,
+      ".ico": 1,
+      ".css": 1
+    },
+    "node_dependencies": [
+      "framer-motion",
+      "lucide-react",
+      "next",
+      "react",
+      "react-dom"
+    ],
+    "node_dev_dependencies": [
+      "@tailwindcss/turbopack",
+      "@types/node",
+      "@types/react",
+      "@types/react-dom",
+      "eslint",
+      "eslint-config-next",
+      "tailwindcss",
+      "typescript"
+    ],
+    "python_dependencies": [],
+    "api_routes": [
+      "src/app/api/contact/route.ts"
+    ],
+    "component_dirs": [
+      "src/components"
+    ],
+    "top_hex_colors": [
+      "#060C19",
+      "#030712",
+      "#00F3FF",
+      "#1D4ED8",
+      "#F0F4F9",
+      "#FFFFFF",
+      "#2563EB",
+      "#0F172A",
+      "#060C18",
+      "#0A1122",
+      "#F8FAFC",
+      "#94A3B8",
+      "#3B82F6",
+      "#475569",
+      "#0284C7"
+    ],
+    "css_variables": {
+      "--bg-primary": "#f0f4f9",
+      "--bg-secondary": "#ffffff",
+      "--bg-card": "rgba(255, 255, 255, 0.92)",
+      "--border-color": "rgba(147, 197, 253, 0.45)",
+      "--text-primary": "#0f172a",
+      "--text-secondary": "#475569",
+      "--accent-cyan": "#2563eb",
+      "--accent-blue": "#0284c7",
+      "--accent-glow": "rgba(37, 99, 235, 0.18)"
+    }
+  },
+  {
+    "name": "Qualification-Verification-System",
+    "path": "C:\\Workspace\\Qualification-Verification-System",
+    "scanned_on": "2026-12-14",
+    "stacks": [
+      "TypeScript",
+      "Python"
+    ],
+    "top_level_dirs": [
+      ".github",
+      ".vscode",
+      "aqvp-admin-service",
+      "aqvp-api-gateway",
+      "aqvp-identity-service",
+      "aqvp-qualification-service",
+      "aqvp-shared-kernel",
+      "aqvp-verification-service",
+      "docker",
+      "docs",
+      "frontend",
+      "no-ai-slop",
+      "target"
+    ],
+    "file_extensions": {
+      ".html": 214,
+      ".class": 173,
+      ".java": 152,
+      ".xml": 68,
+      ".md": 48,
+      ".yml": 47,
+      ".tsx": 36,
+      ".txt": 34,
+      ".gif": 32,
+      ".lst": 24,
+      ".ts": 21,
+      ".json": 8
+    },
+    "node_dependencies": [],
+    "node_dev_dependencies": [],
+    "python_dependencies": [
+      "pydantic",
+      "pytest",
+      "python-dotenv",
+      "requests"
+    ],
+    "api_routes": [],
+    "component_dirs": [
+      "frontend/aqvp-web/src/components",
+      "frontend/aqvp-web/src/features/auth/components",
+      "frontend/aqvp-web/src/features/dashboard/components"
+    ],
+    "top_hex_colors": [
+      "#160",
+      "#D6D3CE",
+      "#E8E8E8",
+      "#FFFFFF",
+      "#10B981",
+      "#606",
+      "#A0A0A0",
+      "#CCCCCC",
+      "#2A00FF",
+      "#7F0055",
+      "#3F5FBF",
+      "#066",
+      "#660",
+      "#000",
+      "#008"
+    ],
+    "css_variables": {
+      "--bg-dark": "#090d16",
+      "--bg-card": "rgba(18, 24, 38, 0.75)",
+      "--bg-card-hover": "rgba(26, 35, 54, 0.85)",
+      "--border-color": "rgba(255, 255, 255, 0.08)",
+      "--border-glow": "rgba(99, 102, 241, 0.3)",
+      "--primary": "#6366f1",
+      "--primary-glow": "rgba(99, 102, 241, 0.25)",
+      "--accent": "#8b5cf6",
+      "--cyan": "#06b6d4",
+      "--danger": "#ef4444",
+      "--danger-bg": "rgba(239, 68, 68, 0.15)",
+      "--danger-border": "rgba(239, 68, 68, 0.3)",
+      "--warning": "#f59e0b",
+      "--warning-bg": "rgba(245, 158, 11, 0.15)",
+      "--warning-border": "rgba(245, 158, 11, 0.3)",
+      "--success": "#10b981",
+      "--success-bg": "rgba(16, 185, 129, 0.15)",
+      "--success-border": "rgba(16, 185, 129, 0.3)",
+      "--text-main": "#f3f4f6",
+      "--text-muted": "#9ca3af",
+      "--text-dim": "#6b7280",
+      "--font-main": "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+      "--font-heading": "'Outfit', sans-serif",
+      "--font-code": "'Fira Code', monospace",
+      "--radius-sm": "8px",
+      "--radius-md": "14px",
+      "--radius-lg": "20px",
+      "--shadow-glow": "0 0 25px rgba(99, 102, 241, 0.15)",
+      "--transition": "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)"
+    }
+  },
+  {
+    "name": "Signas-58",
+    "path": "C:\\Workspace\\Signas-58",
+    "scanned_on": "2026-12-14",
+    "stacks": [
+      "Python"
+    ],
+    "top_level_dirs": [
+      ".github",
+      "assets",
+      "counter-worker",
+      "scripts"
+    ],
+    "file_extensions": {
+      ".gif": 3,
+      ".md": 1,
+      ".yml": 1,
+      ".json": 1,
+      ".js": 1,
+      ".py": 1
+    },
+    "node_dependencies": [],
+    "node_dev_dependencies": [],
+    "python_dependencies": [],
+    "api_routes": [],
+    "component_dirs": [],
+    "top_hex_colors": [
+      "#00F7FF",
+      "#0D1117"
+    ],
+    "css_variables": {}
+  },
+  {
+    "name": "ultron-by-sagar-builds",
+    "path": "C:\\Workspace\\ultron-by-sagar-builds",
+    "scanned_on": "2026-12-14",
+    "stacks": [
+      "Next.js",
+      "TypeScript"
+    ],
+    "top_level_dirs": [
+      ".se-context",
+      "app",
+      "components",
+      "data",
+      "docs",
+      "lib",
+      "piper",
+      "public",
+      "scratch"
+    ],
+    "file_extensions": {
+      ".wav": 177,
+      ".ts": 16,
+      ".md": 9,
+      ".mjs": 8,
+      ".js": 6,
+      ".json": 5,
+      ".dll": 4,
+      ".ps1": 4,
+      ".tsx": 3,
+      ".wasm": 3,
+      ".tsbuildinfo": 1,
+      ".css": 1
+    },
+    "node_dependencies": [
+      "@huggingface/transformers",
+      "@mediapipe/tasks-vision",
+      "next",
+      "react",
+      "react-dom",
+      "three"
+    ],
+    "node_dev_dependencies": [
+      "@types/node",
+      "@types/react",
+      "@types/react-dom",
+      "@types/three",
+      "typescript"
+    ],
+    "python_dependencies": [],
+    "api_routes": [
+      "app/api/chat/route.ts",
+      "app/api/devices/route.ts",
+      "app/api/os/route.ts",
+      "app/api/stt/route.ts",
+      "app/api/telemetry/route.ts",
+      "app/api/tts/route.ts"
+    ],
+    "component_dirs": [
+      "components"
+    ],
+    "top_hex_colors": [
+      "#FFCC66",
+      "#00E5FF",
+      "#FFAA30",
+      "#FFF",
+      "#FFCC00",
+      "#FFBB00",
+      "#FF7A7A",
+      "#118630",
+      "#00FF88",
+      "#88AACC",
+      "#38E8FF",
+      "#7DF2FF",
+      "#FF4B4B",
+      "#FF8800",
+      "#FFD87A"
+    ],
+    "css_variables": {}
+  }
+]

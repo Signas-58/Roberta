@@ -328,6 +328,8 @@ def run_production_audit(
     for path in _iter_project_files(project_root):
         if path.suffix.lower() not in CODE_EXTS or path.name in SKIP_SELF_FILES:
             continue
+        if path.name.lower().endswith((".min.js", ".min.mjs", ".min.cjs")):
+            continue
         try:
             lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
         except OSError:

@@ -25,6 +25,7 @@ IGNORED_DIRS = {
     "dist",
     "build",
     "out",
+    "target",
     ".pytest_cache",
     ".mypy_cache",
     ".ruff_cache",
