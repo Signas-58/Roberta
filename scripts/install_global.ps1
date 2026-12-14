@@ -27,8 +27,8 @@ Copy-Item -Force (Join-Path $RepoRoot "plugin.json") (Join-Path $TargetDir "plug
 Copy-Item -Force (Join-Path $RepoRoot "README.md") (Join-Path $TargetDir "README.md")
 Copy-Item -Force (Join-Path $RepoRoot "assets\roberta.png") (Join-Path $TargetDir "assets\roberta.png")
 
-# Cleanly sync rules/ and skills/
-foreach ($folder in @("rules", "skills")) {
+# Cleanly sync rules/, skills/, and checklists/
+foreach ($folder in @("rules", "skills", "checklists")) {
     $src = Join-Path $RepoRoot $folder
     $dst = Join-Path $TargetDir $folder
     if (Test-Path $dst) { Remove-Item -Recurse -Force $dst }

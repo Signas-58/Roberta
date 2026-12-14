@@ -47,6 +47,7 @@ def init_context(
         "ARCHITECTURE.md": "ARCHITECTURE.md.tpl",
         "PROGRESS.md": "PROGRESS.md.tpl",
         "DECISIONS.md": "DECISIONS.md.tpl",
+        "TECH_DEBT.md": "TECH_DEBT.md.tpl",
     }
 
     written: list[Path] = []
@@ -170,3 +171,15 @@ def log_decision(
     )
     decisions_file.write_text(text.rstrip() + adr_block, encoding="utf-8")
     return decisions_file
+
+
+def get_project_tier(project_root: Path, default: int = 2) -> int:
+    """Read Project Tier (1, 2, or 3) from `.se-context/SPEC.md`."""
+    spec_file = Path(project_root).resolve() / ".se-context" / "SPEC.md"
+    if not spec_file.exists():
+        return default
+    text = spec_file.read_text(encoding="utf-8", errors="ignore")
+    match = re.search(r"Project Tier:\s*\**\s*Tier\s*([123])", text, re.IGNORECASE)
+    if match:
+        return int(match.group(1))
+    return default

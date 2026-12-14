@@ -23,6 +23,7 @@ from engine.context_manager import (
 from engine.drift_auditor import audit_project, format_audit_report
 from engine.grid_generator import generate_blueprint_grid
 from engine.pattern_learner import compile_dna_markdown, scan_repository
+from engine.production_auditor import format_production_report, run_production_audit
 from engine.sketch_renderer import load_callouts_file, render_ui_sketch
 
 
@@ -131,6 +132,18 @@ def cmd_diagram(args: argparse.Namespace) -> int:
 
 
 def cmd_audit(args: argparse.Namespace) -> int:
+    if args.prod:
+        result = run_production_audit(
+            Path(args.path),
+            tier_override=args.tier,
+            include_deps=args.deps,
+        )
+        if args.json:
+            print(json.dumps(result, indent=2))
+        else:
+            print(format_production_report(result))
+        return 1 if result["status"] == "FAIL" else 0
+
     result = audit_project(Path(args.path))
     if args.json:
         print(json.dumps(result, indent=2))
@@ -268,8 +281,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_diagram.set_defaults(func=cmd_diagram)
 
     # audit
-    p_audit = sub.add_parser("audit", help="Audit codebase & dependencies against ARCHITECTURE.md")
+    p_audit = sub.add_parser("audit", help="Audit codebase & dependencies against ARCHITECTURE.md (or --prod 5-pillar check)")
     p_audit.add_argument("--path", default=".", help="Target project directory (default: .)")
+    p_audit.add_argument("--prod", action="store_true", help="Run 5-pillar tier-filtered Production Readiness Audit")
+    p_audit.add_argument("--tier", type=int, choices=[1, 2, 3], default=None, help="Override Project Tier (1, 2, or 3)")
+    p_audit.add_argument("--deps", action="store_true", help="Include live dependency vulnerability scan (npm audit)")
     p_audit.add_argument("--json", action="store_true", help="Output machine-readable JSON")
     p_audit.set_defaults(func=cmd_audit)
 

@@ -60,6 +60,9 @@ C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_c
 # Audit architecture drift & hardcoded secret risks
 C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py audit --path .
 
+# Run 5-pillar tier-filtered Production Readiness Audit (with optional --tier 1|2|3 and --deps)
+C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py audit --path . --prod --deps
+
 # Run a tech-lead onboarding tour
 C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py tour --path . --with-diagram
 ```

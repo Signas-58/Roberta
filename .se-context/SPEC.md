@@ -1,6 +1,7 @@
 # Roberta — Specification (`SPEC.md`)
 
 > **Initialized:** 2026-12-10  
+> **Project Tier:** Tier 2 (Full-Stack / SaaS)  
 > **Managed by:** Roberta SE Toolkit
 
 ## 1. Problem Statement & Vision

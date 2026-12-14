@@ -31,7 +31,7 @@ def run_cli(*args: str, expect_ok: bool = True) -> subprocess.CompletedProcess[s
 
 
 def main() -> int:
-    print("Running Roberta End-to-End Verification Suite (8 checks)...")
+    print("Running Roberta End-to-End Verification Suite (9 checks)...")
 
     with tempfile.TemporaryDirectory(prefix="roberta_verify_") as tmp:
         ws = Path(tmp) / "sample_app"
@@ -146,9 +146,38 @@ def main() -> int:
         for s in skills:
             meta = yaml.safe_load(s.read_text(encoding="utf-8").split("---")[1])
             assert meta.get("name") and meta.get("description")
-        print(f"  [8/8] PASS — plugin.json, 5 skills & AGENTS.md (~{est_tokens} tokens) valid")
+        print(f"  [8/9] PASS — plugin.json, 5 skills & AGENTS.md (~{est_tokens} tokens) valid")
 
-    print("\nALL 8 ROBERTA VERIFICATION CHECKS PASSED!")
+        # 9. Production Readiness Auditor (--prod + Tier 1 vs Tier 3 filtering)
+        roberta_prod = run_cli("audit", "--path", str(ROOT), "--prod", "--json")
+        rp_data = json.loads(roberta_prod.stdout)
+        assert rp_data["status"] == "PASS" and rp_data["score"] == 100, f"Unexpected Roberta prod audit: {rp_data}"
+
+        vuln_ws = Path(tmp) / "vuln_app"
+        (vuln_ws / "src").mkdir(parents=True)
+        (vuln_ws / ".gitignore").write_text(".env\n", encoding="utf-8")
+        (vuln_ws / "src" / "bad.py").write_text(
+            "import hashlib, subprocess\n"
+            "h = hashlib.md5(b'pw').hexdigest()\n"
+            "subprocess.run('ls', shell=True)\n",
+            encoding="utf-8",
+        )
+        (vuln_ws / "src" / "bad.tsx").write_text(
+            "export async function load() { await fetch('https://example.com'); }\n"
+            "export const view = { dangerouslySetInnerHTML: { __html: '<b>x</b>' } };\n",
+            encoding="utf-8",
+        )
+        vuln_t1 = run_cli("audit", "--path", str(vuln_ws), "--prod", "--tier", "1", "--json", expect_ok=False)
+        t1_rules = {f["rule"] for f in json.loads(vuln_t1.stdout)["findings"]}
+        assert {"SEC-WEAK-HASH", "SEC-CMD-INJECTION", "SEC-XSS-SINK", "RES-FETCH-NO-TIMEOUT"}.issubset(t1_rules)
+        assert "OBS-NO-TESTS" not in t1_rules, "Tier 1 should skip Tier 2+ OBS-NO-TESTS check"
+
+        vuln_t3 = run_cli("audit", "--path", str(vuln_ws), "--prod", "--tier", "3", "--json", expect_ok=False)
+        t3_rules = {f["rule"] for f in json.loads(vuln_t3.stdout)["findings"]}
+        assert "OBS-NO-TESTS" in t3_rules, "Tier 3 should enforce OBS-NO-TESTS check"
+        print("  [9/9] PASS — audit --prod caught anti-patterns and enforced Tier 1 vs Tier 3 filtering")
+
+    print("\nALL 9 ROBERTA VERIFICATION CHECKS PASSED!")
     return 0
 
 

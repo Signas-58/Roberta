@@ -15,7 +15,9 @@ Roberta is structured as a portable **Google Antigravity Plugin** backed by a li
 | **Grid Generator** | Deterministically generates the `#0B192C` engineering grid canvas | `engine/grid_generator.py` | `pillow`, `numpy` |
 | **Sketch Renderer** *(Part B)* | Converts UI screenshots into blueprint ink wireframes | `engine/sketch_renderer.py` | `pillow`, `opencv-python-headless`, `numpy` |
 | **Diagram Generator** *(Part B)* | Emits `.excalidraw` JSON and Rough.js Blueprint SVGs | `engine/diagram_generator.js` | Node.js, `roughjs` |
-| **Drift Auditor** *(Part B)* | Detects undocumented routes, dep drift, and secret risks | `engine/drift_auditor.py` | Python stdlib |
+| **Drift Auditor** | Detects undocumented routes, dep drift, and secret risks | `engine/drift_auditor.py` | Python stdlib |
+| **Production Auditor** | 5-pillar tier-filtered (`[T1]`..`[T3]`) security, resilience, DB, testing & infra scanner | `engine/production_auditor.py` | Python stdlib (+ optional `npm.cmd audit`) |
+| **Production Checklists** | 5-pillar tier-filtered (`[T1]`..`[T3]`) security, resilience, DB, testing & infra checklists | `checklists/01..05*.md` | Loaded on demand by `se-plan` / `audit --prod` |
 | **Antigravity Plugin** | Global rules, modular planning gates, on-demand skills & installer | `plugin.json`, `rules/AGENTS.md`, `skills/*/SKILL.md`, `scripts/install_global.ps1` | Antigravity Plugin Loader |
 
 ## 3. Data & Execution Flow

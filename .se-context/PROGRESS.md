@@ -1,9 +1,11 @@
 # Roberta — Progress & Technical Debt (`PROGRESS.md`)
 
-> **Last Updated:** 2026-12-12
+> **Last Updated:** 2026-12-14
 > **Managed by:** Roberta SE Toolkit
 
 ## Completed
+- [x] (2026-12-14) Part F complete: engine/production_auditor.py, audit --prod/--tier/--deps, 9/9 verification checks passing.
+- [x] (2026-12-13) Part E complete: 5 tiered checklists (checklists/01..05), SPEC/PART_PLAN/TECH_DEBT templates, get_project_tier(), and se-plan/se-track wiring.
 - [x] (2026-12-12) Part D complete: 8-check verify_roberta.py suite passed, docs/USER_MANUAL.md + Rough.js architecture diagram generated, README polished.
 - [x] (2026-12-11) Part C complete: plugin.json, lean rules/AGENTS.md (~457 tokens), 5 skills (se-init, se-plan, se-track, se-manual, se-tour), and global sync to ~/.gemini/config/plugins/roberta/.
 - [x] (2026-12-11) Part B complete: roughjs installed, sketch_renderer.py, diagram_generator.js (.excalidraw + .svg), drift_auditor.py, and tour CLI wired & verified.
