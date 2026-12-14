@@ -1,6 +1,6 @@
 # Roberta
 
-**Version:** `v0.2.0`
+**Version:** `v0.2.1`
 
 <p align="center">
   <img src="assets/roberta.png" alt="Roberta" width="420" />
@@ -38,4 +38,6 @@ Read the full **[User Manual](docs/USER_MANUAL.md)** for CLI commands, Antigravi
 
 ## Changelog
 
+
+- **v0.2.1** (2026-12-14): Ignore .vscode/ and .idea/ editor folders in repo watcher and .gitignore.
 - **v0.2.0** (2026-12-14): Added 5-pillar tiered Production Readiness Engine, automatic MAJOR.MINOR.PATCH README sync, and Antigravity PreToolUse/Stop repo watcher hooks.

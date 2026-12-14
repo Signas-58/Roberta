@@ -18,7 +18,7 @@ README_VERSION_LINE_RE = re.compile(
 )
 
 # Files that do not require a README/version bump on their own
-NON_CODE_PREFIXES = (".se-context/", "docs/", "assets/")
+NON_CODE_PREFIXES = (".se-context/", "docs/", "assets/", ".vscode/", ".idea/")
 NON_CODE_NAMES = {"README.md", "CHANGELOG.md", ".gitignore", "uv.lock", "package-lock.json"}
 
 

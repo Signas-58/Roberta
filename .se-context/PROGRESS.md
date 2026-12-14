@@ -4,6 +4,7 @@
 > **Managed by:** Roberta SE Toolkit
 
 ## Completed
+- [x] (2026-12-14) Released v0.2.1: Ignore .vscode/ and .idea/ editor folders in repo watcher and .gitignore.
 - [x] (2026-12-14) Released v0.2.0: Added 5-pillar tiered Production Readiness Engine, automatic MAJOR.MINOR.PATCH README sync, and Antigravity PreToolUse/Stop repo watcher hooks.
 - [x] (2026-12-14) Part F complete: engine/production_auditor.py, audit --prod/--tier/--deps, 9/9 verification checks passing.
 - [x] (2026-12-13) Part E complete: 5 tiered checklists (checklists/01..05), SPEC/PART_PLAN/TECH_DEBT templates, get_project_tier(), and se-plan/se-track wiring.
