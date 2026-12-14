@@ -25,6 +25,11 @@ from engine.grid_generator import generate_blueprint_grid
 from engine.pattern_learner import compile_dna_markdown, scan_repository
 from engine.production_auditor import format_production_report, run_production_audit
 from engine.sketch_renderer import load_callouts_file, render_ui_sketch
+from engine.version_manager import (
+    bump_and_sync_readme,
+    check_readme_sync,
+    install_git_pre_push_hook,
+)
 
 
 def cmd_init(args: argparse.Namespace) -> int:
@@ -208,6 +213,49 @@ def cmd_tour(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_release(args: argparse.Namespace) -> int:
+    project_root = Path(args.path).resolve()
+    if args.check:
+        status = check_readme_sync(project_root, include_unpushed=True)
+        if args.json:
+            print(json.dumps(status, indent=2))
+        else:
+            state = "NEEDS UPDATE" if status["needs_update"] else "OK"
+            print(f"=== Roberta README & SemVer Check: {project_root.name} ===")
+            print(f"Status: {state} | Current Version: v{status['current_version']} | Suggested Bump: {status['suggested_bump']}")
+            print(f"Details: {status['reason']}")
+        return 1 if (args.strict and status["needs_update"]) else 0
+
+    if not args.bump or not args.summary:
+        print("Error: --bump (patch|minor|major) and --summary are required unless --check is set.", file=sys.stderr)
+        return 2
+
+    res = bump_and_sync_readme(
+        project_root=project_root,
+        bump=args.bump,
+        summary=args.summary,
+        sync_manifests=not args.no_manifests,
+    )
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        print(f"Bumped version: v{res['old_version']} -> v{res['new_version']}")
+        print(f"Updated README: {res['readme']}")
+        if res["synced_manifests"]:
+            print(f"Synced manifests: {', '.join(res['synced_manifests'])}")
+    return 0
+
+
+def cmd_install_hooks(args: argparse.Namespace) -> int:
+    hook_path = install_git_pre_push_hook(
+        project_root=Path(args.path),
+        python_exe=sys.executable,
+        cli_path=Path(__file__),
+    )
+    print(f"Installed Roberta Git pre-push hook: {hook_path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="roberta",
@@ -294,6 +342,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_tour.add_argument("--path", default=".", help="Target project directory (default: .)")
     p_tour.add_argument("--with-diagram", action="store_true", help="Also regenerate docs/diagrams/architecture.svg")
     p_tour.set_defaults(func=cmd_tour)
+
+    # release
+    p_rel = sub.add_parser("release", help="Check or bump SemVer (MAJOR.MINOR.PATCH) and sync README.md")
+    p_rel.add_argument("--path", default=".", help="Target project directory (default: .)")
+    p_rel.add_argument("--check", action="store_true", help="Check whether README.md & SemVer need an update")
+    p_rel.add_argument("--strict", action="store_true", help="With --check, exit 1 if an update is needed")
+    p_rel.add_argument("--bump", choices=["patch", "minor", "major"], default=None, help="SemVer bump level")
+    p_rel.add_argument("--summary", default="", help="Changelog summary for this release")
+    p_rel.add_argument("--no-manifests", action="store_true", help="Do not update version in package.json/pyproject.toml/plugin.json")
+    p_rel.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+    p_rel.set_defaults(func=cmd_release)
+
+    # install-hooks
+    p_hooks = sub.add_parser("install-hooks", help="Install Roberta's local Git pre-push README/SemVer hook")
+    p_hooks.add_argument("--path", default=".", help="Target Git repository directory (default: .)")
+    p_hooks.set_defaults(func=cmd_install_hooks)
 
     return parser
 

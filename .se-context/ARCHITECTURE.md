@@ -17,6 +17,7 @@ Roberta is structured as a portable **Google Antigravity Plugin** backed by a li
 | **Diagram Generator** *(Part B)* | Emits `.excalidraw` JSON and Rough.js Blueprint SVGs | `engine/diagram_generator.js` | Node.js, `roughjs` |
 | **Drift Auditor** | Detects undocumented routes, dep drift, and secret risks | `engine/drift_auditor.py` | Python stdlib |
 | **Production Auditor** | 5-pillar tier-filtered (`[T1]`..`[T3]`) security, resilience, DB, testing & infra scanner | `engine/production_auditor.py` | Python stdlib (+ optional `npm.cmd audit`) |
+| **Version & README Watcher** | SemVer (`MAJOR.MINOR.PATCH`) bumper, README/Changelog sync & Antigravity `PreToolUse`/`Stop` hooks | `engine/version_manager.py`, `hooks.json`, `hooks/roberta_hook.py` | Python stdlib + `git` |
 | **Production Checklists** | 5-pillar tier-filtered (`[T1]`..`[T3]`) security, resilience, DB, testing & infra checklists | `checklists/01..05*.md` | Loaded on demand by `se-plan` / `audit --prod` |
 | **Antigravity Plugin** | Global rules, modular planning gates, on-demand skills & installer | `plugin.json`, `rules/AGENTS.md`, `skills/*/SKILL.md`, `scripts/install_global.ps1` | Antigravity Plugin Loader |
 

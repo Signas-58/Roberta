@@ -1,5 +1,7 @@
 # Roberta
 
+**Version:** `v0.2.0`
+
 <p align="center">
   <img src="assets/roberta.png" alt="Roberta" width="420" />
 </p>
@@ -33,3 +35,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install_global.ps1
 ```
 
 Read the full **[User Manual](docs/USER_MANUAL.md)** for CLI commands, Antigravity skills (`se-init`, `se-plan`, `se-track`, `se-manual`, `se-tour`), and troubleshooting.
+
+## Changelog
+
+- **v0.2.0** (2026-12-14): Added 5-pillar tiered Production Readiness Engine, automatic MAJOR.MINOR.PATCH README sync, and Antigravity PreToolUse/Stop repo watcher hooks.

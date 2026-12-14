@@ -1,7 +1,7 @@
 {
   "name": "roberta",
   "displayName": "Roberta",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Global Software Engineering companion that enforces modular Part A-N planning gates, learns project coding/UI DNA, tracks living .se-context docs, audits drift, and generates Blueprint Scribble-Sketch manuals.",
   "logo": "assets/roberta.png",
   "repository": "https://github.com/Signas-58/Roberta",

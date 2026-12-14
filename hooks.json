@@ -1,0 +1,23 @@
+{
+  "roberta-readme-watcher": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:\\Workspace\\Roberta\\.venv\\Scripts\\python.exe hooks\\roberta_hook.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "C:\\Workspace\\Roberta\\.venv\\Scripts\\python.exe hooks\\roberta_hook.py",
+        "timeout": 10
+      }
+    ]
+  }
+}

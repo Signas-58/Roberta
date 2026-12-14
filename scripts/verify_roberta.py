@@ -31,7 +31,7 @@ def run_cli(*args: str, expect_ok: bool = True) -> subprocess.CompletedProcess[s
 
 
 def main() -> int:
-    print("Running Roberta End-to-End Verification Suite (9 checks)...")
+    print("Running Roberta End-to-End Verification Suite (10 checks)...")
 
     with tempfile.TemporaryDirectory(prefix="roberta_verify_") as tmp:
         ws = Path(tmp) / "sample_app"
@@ -175,9 +175,57 @@ def main() -> int:
         vuln_t3 = run_cli("audit", "--path", str(vuln_ws), "--prod", "--tier", "3", "--json", expect_ok=False)
         t3_rules = {f["rule"] for f in json.loads(vuln_t3.stdout)["findings"]}
         assert "OBS-NO-TESTS" in t3_rules, "Tier 3 should enforce OBS-NO-TESTS check"
-        print("  [9/9] PASS — audit --prod caught anti-patterns and enforced Tier 1 vs Tier 3 filtering")
+        print("  [9/10] PASS — audit --prod caught anti-patterns and enforced Tier 1 vs Tier 3 filtering")
 
-    print("\nALL 9 ROBERTA VERIFICATION CHECKS PASSED!")
+        # 10. SemVer README Sync & Antigravity Lifecycle Hooks (PreToolUse + Stop)
+        hook_ws = Path(tmp) / "hook_repo"
+        hook_ws.mkdir(parents=True)
+        subprocess.run(["git", "init", "-b", "main"], cwd=str(hook_ws), capture_output=True, check=True)
+        (hook_ws / "README.md").write_text("# HookRepo\n\nInitial readme.\n", encoding="utf-8")
+        (hook_ws / "app.py").write_text("print('hello')\n", encoding="utf-8")
+
+        # Stale README -> release --check --strict must fail (exit 1)
+        chk = run_cli("release", "--path", str(hook_ws), "--check", "--strict", expect_ok=False)
+        assert chk.returncode == 1
+
+        # PreToolUse on `git push` -> must return decision == "deny"
+        hook_script = ROOT / "hooks" / "roberta_hook.py"
+        pre_payload = json.dumps({
+            "hookEventName": "PreToolUse",
+            "cwd": str(hook_ws),
+            "toolCall": {"id": "t1", "name": "run_command", "args": {"CommandLine": "git push origin main"}},
+        })
+        pre_proc = subprocess.run([PYTHON, str(hook_script)], input=pre_payload, capture_output=True, text=True, check=True)
+        assert json.loads(pre_proc.stdout).get("decision") == "deny"
+
+        # Stop hook -> first fire returns "continue"; when continuationActive=True returns {}
+        stop_payload_1 = json.dumps({
+            "hookEventName": "Stop",
+            "cwd": str(hook_ws),
+            "terminationReason": "NO_TOOL_CALL",
+            "continuationActive": False,
+        })
+        stop_1 = subprocess.run([PYTHON, str(hook_script)], input=stop_payload_1, capture_output=True, text=True, check=True)
+        assert json.loads(stop_1.stdout).get("decision") == "continue"
+
+        stop_payload_2 = json.dumps({
+            "hookEventName": "Stop",
+            "cwd": str(hook_ws),
+            "terminationReason": "NO_TOOL_CALL",
+            "continuationActive": True,
+        })
+        stop_2 = subprocess.run([PYTHON, str(hook_script)], input=stop_payload_2, capture_output=True, text=True, check=True)
+        assert json.loads(stop_2.stdout) == {}
+
+        # Bump minor -> README updated to v0.2.0 + Changelog -> PreToolUse now allows push ({})
+        run_cli("release", "--path", str(hook_ws), "--bump", "minor", "--summary", "Added initial app module")
+        readme_after = (hook_ws / "README.md").read_text(encoding="utf-8")
+        assert "v0.2.0" in readme_after and "## Changelog" in readme_after
+        pre_proc_2 = subprocess.run([PYTHON, str(hook_script)], input=pre_payload, capture_output=True, text=True, check=True)
+        assert json.loads(pre_proc_2.stdout) == {}
+        print("  [10/10] PASS — SemVer README sync & Antigravity PreToolUse/Stop hooks verified")
+
+    print("\nALL 10 ROBERTA VERIFICATION CHECKS PASSED!")
     return 0
 
 
