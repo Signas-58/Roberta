@@ -1,6 +1,6 @@
 # Roberta
 
-**Version:** `v0.2.2`
+**Version:** `v0.3.0`
 
 <p align="center">
   <img src="assets/roberta.png" alt="Roberta" width="420" />
@@ -13,8 +13,8 @@ She replaces ad-hoc "vibe coding" with disciplined, spec-driven software enginee
 - **Modular Part-by-Part Planning (`Part A` → `Part N`):** Decomposes work into decoupled modules and pauses for your review and approval before writing code.
 - **Coding & UI Design DNA Learner:** Scans your reference repos to extract recurring folder conventions, libraries, and color/CSS tokens (strictly ignoring `.env*` and secret files).
 - **Living `.se-context/` Documentation:** Maintains `SPEC.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `DECISIONS.md`, and `plans/PART-*.md`.
-- **Blueprint Scribble-Sketch & Rough.js Engine:** Transforms UI screenshots into `#0B192C` loose-ink wireframes and generates editable `.excalidraw` + Rough.js Blueprint `.svg` system connector maps.
-- **Architecture Drift & Secret Auditor:** Flags undocumented modules/routes and catches accidental hardcoded secrets.
+- **Blueprint Scribble-Sketch & AST Connector Engine:** Traces real Python AST & JS/TS imports/routes into Rough.js `.svg` + editable `.excalidraw` maps, captures multi-route headless Chrome/Edge screenshots, converts UI screens into `#0B192C` loose-ink wireframes, and exports standalone Blueprint `.html`/`.pdf` User Manuals.
+- **5-Pillar Production Readiness & SemVer Watcher:** Audits tier-filtered (`[T1]`..`[T3]`) security, resilience, DB, testing, and infra guardrails, and enforces `README.md` + `MAJOR.MINOR.PATCH` versioning via Antigravity `PreToolUse`/`Stop` hooks.
 
 ## Architecture
 
@@ -40,6 +40,8 @@ Read the full **[User Manual](docs/USER_MANUAL.md)** for CLI commands, Antigravi
 
 
 
+
+- **v0.3.0** (2026-12-20): v0.3.0: AST-traced module/route connector maps (diagram --mode ast), standalone Blueprint HTML/PDF manual export (export-manual --pdf), and headless multi-route UI capture (capture --sketch).
 - **v0.2.2** (2026-12-14): Ignore Maven/Rust target/ build output and *.min.js vendor bundles in auditor; added baseline coding & UI DNA from 7 repos.
 - **v0.2.1** (2026-12-14): Ignore .vscode/ and .idea/ editor folders in repo watcher and .gitignore.
 - **v0.2.0** (2026-12-14): Added 5-pillar tiered Production Readiness Engine, automatic MAJOR.MINOR.PATCH README sync, and Antigravity PreToolUse/Stop repo watcher hooks.

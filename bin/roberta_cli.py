@@ -8,12 +8,14 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 # Ensure toolkit root is importable regardless of current working directory
 TOOLKIT_ROOT = Path(__file__).resolve().parent.parent
 if str(TOOLKIT_ROOT) not in sys.path:
     sys.path.insert(0, str(TOOLKIT_ROOT))
 
+from engine.ast_graph import build_ast_graph
 from engine.context_manager import (
     append_progress,
     create_part_plan,
@@ -22,8 +24,10 @@ from engine.context_manager import (
 )
 from engine.drift_auditor import audit_project, format_audit_report
 from engine.grid_generator import generate_blueprint_grid
+from engine.manual_exporter import export_manual
 from engine.pattern_learner import compile_dna_markdown, scan_repository
 from engine.production_auditor import format_production_report, run_production_audit
+from engine.screen_capturer import capture_routes
 from engine.sketch_renderer import load_callouts_file, render_ui_sketch
 from engine.version_manager import (
     bump_and_sync_readme,
@@ -111,29 +115,50 @@ def cmd_sketch(args: argparse.Namespace) -> int:
 
 def cmd_diagram(args: argparse.Namespace) -> int:
     script = TOOLKIT_ROOT / "engine" / "diagram_generator.js"
-    cmd = [
-        "node",
-        str(script),
-        "--project",
-        str(Path(args.path).resolve()),
-        "--out-dir",
-        str(Path(args.out).resolve()),
-        "--name",
-        args.name,
-    ]
-    if args.title:
-        cmd.extend(["--title", args.title])
-    if args.spec:
-        cmd.extend(["--spec", str(Path(args.spec).resolve())])
+    project_root = Path(args.path).resolve()
+    out_dir = Path(args.out).resolve()
+    mode = getattr(args, "mode", "auto")
+    max_nodes = getattr(args, "max_nodes", 18)
 
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    if proc.stdout:
-        print(proc.stdout.strip())
-    if proc.returncode != 0:
-        if proc.stderr:
-            print(proc.stderr.strip(), file=sys.stderr)
-        return proc.returncode
-    return 0
+    def _invoke_node(spec_path: str | None) -> int:
+        cmd = [
+            "node",
+            str(script),
+            "--project",
+            str(project_root),
+            "--out-dir",
+            str(out_dir),
+            "--name",
+            args.name,
+        ]
+        if args.title:
+            cmd.extend(["--title", args.title])
+        if spec_path:
+            cmd.extend(["--spec", spec_path])
+
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        if proc.stdout:
+            print(proc.stdout.strip())
+        if proc.returncode != 0:
+            if proc.stderr:
+                print(proc.stderr.strip(), file=sys.stderr)
+            return proc.returncode
+        return 0
+
+    if args.spec:
+        return _invoke_node(str(Path(args.spec).resolve()))
+
+    if mode in ("auto", "ast"):
+        graph = build_ast_graph(project_root, max_nodes=max_nodes)
+        if not graph.get("fallback"):
+            with tempfile.TemporaryDirectory(prefix="roberta_ast_") as tmp_dir:
+                spec_file = Path(tmp_dir) / "ast_spec.json"
+                spec_file.write_text(json.dumps(graph, indent=2), encoding="utf-8")
+                return _invoke_node(str(spec_file))
+        if mode == "ast":
+            print("No AST code files discovered; falling back to folder discovery.")
+
+    return _invoke_node(None)
 
 
 def cmd_audit(args: argparse.Namespace) -> int:
@@ -256,6 +281,44 @@ def cmd_install_hooks(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_export_manual(args: argparse.Namespace) -> int:
+    res = export_manual(
+        project_root=Path(args.path),
+        input_md=Path(args.input) if args.input else None,
+        output_html=Path(args.out) if args.out else None,
+        export_pdf=args.pdf,
+    )
+    if args.json:
+        print(json.dumps(res, indent=2))
+        return 0
+    print(f"Exported Blueprint HTML Manual: {res['output_html']}")
+    if res["pdf_requested"]:
+        if res["pdf_generated"]:
+            print(f"Exported Blueprint PDF Manual:  {res['output_pdf']}")
+        else:
+            print("Warning: --pdf requested but Chrome/Edge headless binary was not found or failed.")
+    return 0
+
+
+def cmd_capture(args: argparse.Namespace) -> int:
+    results = capture_routes(
+        urls=args.urls,
+        out_dir=Path(args.out_dir),
+        viewport=args.viewport,
+        to_sketch=args.sketch,
+        title=args.title,
+        project_root=Path(args.path).resolve(),
+    )
+    if args.json:
+        print(json.dumps(results, indent=2))
+        return 0
+    for item in results:
+        print(f"Captured route ({item['viewport']}): {item['url']} -> {item['screenshot']}")
+        if item["sketch"]:
+            print(f"  + Blueprint Sketch: {item['sketch']}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="roberta",
@@ -326,6 +389,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_diagram.add_argument("--name", default="architecture", help="Base filename without extension")
     p_diagram.add_argument("--title", default="", help="Optional custom diagram title")
     p_diagram.add_argument("--spec", default="", help="Optional custom JSON graph spec file")
+    p_diagram.add_argument(
+        "--mode",
+        choices=["auto", "ast", "folders"],
+        default="auto",
+        help="Graph extraction mode: ast (code imports/routes), folders, or auto (default: auto)",
+    )
+    p_diagram.add_argument("--max-nodes", type=int, default=18, help="Max nodes in AST diagram (default: 18)")
     p_diagram.set_defaults(func=cmd_diagram)
 
     # audit
@@ -358,6 +428,26 @@ def build_parser() -> argparse.ArgumentParser:
     p_hooks = sub.add_parser("install-hooks", help="Install Roberta's local Git pre-push README/SemVer hook")
     p_hooks.add_argument("--path", default=".", help="Target Git repository directory (default: .)")
     p_hooks.set_defaults(func=cmd_install_hooks)
+
+    # export-manual
+    p_exp = sub.add_parser("export-manual", help="Export docs/USER_MANUAL.md to standalone Blueprint HTML/PDF")
+    p_exp.add_argument("--path", default=".", help="Target project directory (default: .)")
+    p_exp.add_argument("--input", default=None, help="Input Markdown path (default: docs/USER_MANUAL.md)")
+    p_exp.add_argument("--out", default=None, help="Output HTML path (default: docs/USER_MANUAL.html)")
+    p_exp.add_argument("--pdf", action="store_true", help="Also compile PDF via local headless Chrome/Edge")
+    p_exp.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+    p_exp.set_defaults(func=cmd_export_manual)
+
+    # capture
+    p_cap = sub.add_parser("capture", help="Capture live routes via headless Chrome/Edge (+ optional --sketch)")
+    p_cap.add_argument("--urls", nargs="+", required=True, help="One or more route URLs to capture")
+    p_cap.add_argument("--out-dir", default="docs/sketches", help="Output directory (default: docs/sketches)")
+    p_cap.add_argument("--viewport", default="1440x900", help="Viewport ('desktop', 'mobile', or 'WxH')")
+    p_cap.add_argument("--sketch", action="store_true", help="Also render Blueprint UI Sketch wireframes")
+    p_cap.add_argument("--title", default="", help="Optional custom header title for sketches")
+    p_cap.add_argument("--path", default=".", help="Project root for local file:// jailing (default: .)")
+    p_cap.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+    p_cap.set_defaults(func=cmd_capture)
 
     return parser
 

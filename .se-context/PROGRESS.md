@@ -1,9 +1,12 @@
 # Roberta — Progress & Technical Debt (`PROGRESS.md`)
 
-> **Last Updated:** 2026-12-14
+> **Last Updated:** 2026-12-20
 > **Managed by:** Roberta SE Toolkit
 
 ## Completed
+- [x] (2026-12-20) Released v0.3.0: v0.3.0: AST-traced module/route connector maps (diagram --mode ast), standalone Blueprint HTML/PDF manual export (export-manual --pdf), and headless multi-route UI capture (capture --sketch).
+- [x] (2026-12-20) Part I complete: engine/manual_exporter.py (Blueprint standalone HTML + zero-dep headless Chrome/Edge PDF), export-manual CLI, 11/11 checks passing.
+- [x] (2026-12-20) Part H complete: engine/ast_graph.py (Python AST + JS/TS import/route/API graph extractor), Rough.js multi-direction edge routing & labels, and diagram --mode ast|folders|auto verified (10/10).
 - [x] (2026-12-14) Released v0.2.2: Ignore Maven/Rust target/ build output and *.min.js vendor bundles in auditor; added baseline coding & UI DNA from 7 repos.
 - [x] (2026-12-14) Released v0.2.1: Ignore .vscode/ and .idea/ editor folders in repo watcher and .gitignore.
 - [x] (2026-12-14) Released v0.2.0: Added 5-pillar tiered Production Readiness Engine, automatic MAJOR.MINOR.PATCH README sync, and Antigravity PreToolUse/Stop repo watcher hooks.

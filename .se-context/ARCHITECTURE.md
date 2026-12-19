@@ -13,8 +13,10 @@ Roberta is structured as a portable **Google Antigravity Plugin** backed by a li
 | **Context Manager** | Scaffolds & updates `.se-context/*.md` and `plans/PART-*.md` | `engine/context_manager.py`, `templates/*.tpl` | Python stdlib |
 | **Pattern Learner** | Scans reference repos to extract stack, folder, and UI token DNA | `engine/pattern_learner.py` | Python stdlib |
 | **Grid Generator** | Deterministically generates the `#0B192C` engineering grid canvas | `engine/grid_generator.py` | `pillow`, `numpy` |
-| **Sketch Renderer** *(Part B)* | Converts UI screenshots into blueprint ink wireframes | `engine/sketch_renderer.py` | `pillow`, `opencv-python-headless`, `numpy` |
-| **Diagram Generator** *(Part B)* | Emits `.excalidraw` JSON and Rough.js Blueprint SVGs | `engine/diagram_generator.js` | Node.js, `roughjs` |
+| **Sketch Renderer** | Converts UI screenshots into blueprint ink wireframes | `engine/sketch_renderer.py` | `pillow`, `opencv-python-headless`, `numpy` |
+| **Manual Exporter** | Compiles `docs/USER_MANUAL.md` into self-contained Blueprint HTML & headless PDF | `engine/manual_exporter.py` | Python stdlib (+ local Chrome/Edge for `--pdf`) |
+| **Screen Capturer** | Captures multi-route headless Chrome/Edge screenshots & chains Blueprint sketches | `engine/screen_capturer.py` | Python stdlib (+ local Chrome/Edge, `sketch_renderer`) |
+| **Diagram Generator** | Extracts AST import/route graph (`ast_graph.py`) and emits `.excalidraw` JSON + Rough.js Blueprint SVGs | `engine/ast_graph.py`, `engine/diagram_generator.js` | Python `ast`, Node.js, `roughjs` |
 | **Drift Auditor** | Detects undocumented routes, dep drift, and secret risks | `engine/drift_auditor.py` | Python stdlib |
 | **Production Auditor** | 5-pillar tier-filtered (`[T1]`..`[T3]`) security, resilience, DB, testing & infra scanner | `engine/production_auditor.py` | Python stdlib (+ optional `npm.cmd audit`) |
 | **Version & README Watcher** | SemVer (`MAJOR.MINOR.PATCH`) bumper, README/Changelog sync & Antigravity `PreToolUse`/`Stop` hooks | `engine/version_manager.py`, `hooks.json`, `hooks/roberta_hook.py` | Python stdlib + `git` |

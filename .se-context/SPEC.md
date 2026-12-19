@@ -14,6 +14,9 @@ Roberta is a global Software Engineering (SE) Companion and Antigravity Plugin t
 - [x] **REQ-04 (Part B):** Generate editable `.excalidraw` JSON and Rough.js Blueprint SVGs/PNGs mapping modules, routes, and external integrations.
 - [x] **REQ-05 (Part B):** Audit codebase & dependencies against `.se-context/ARCHITECTURE.md` for drift and secret leakage.
 - [x] **REQ-06 (Part C):** Package as a global Antigravity Plugin (`plugin.json`, lean `rules/AGENTS.md`, skills `se-init`, `se-plan`, `se-track`, `se-manual`, `se-tour`).
+- [x] **REQ-07 (Part H):** AST-level Python & JS/TS import, route, and API connector graph extraction (`engine/ast_graph.py`).
+- [x] **REQ-08 (Part I):** Export `docs/USER_MANUAL.md` into self-contained Blueprint `.html` and headless `.pdf` handouts (`engine/manual_exporter.py`).
+- [x] **REQ-09 (Part J):** Capture live multi-route screenshots via headless Chrome/Edge and pipe straight into Blueprint wireframes (`engine/screen_capturer.py`).
 
 ## 3. Non-Functional Requirements
 - **Security:** Zero hardcoded secrets or env values in code, DNA profiles, or generated diagrams.

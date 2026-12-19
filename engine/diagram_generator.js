@@ -222,6 +222,92 @@ function drawableToSvgPaths(generator, drawable) {
     .join("\n");
 }
 
+function truncateText(str, maxLen = 22) {
+  const s = String(str || "");
+  return s.length > maxLen ? `${s.slice(0, maxLen - 1)}…` : s;
+}
+
+function computeEdgeGeometry(src, dst, idx) {
+  let points;
+  let angle;
+  let labelPos;
+
+  if (dst.y > src.y + src.h + 10) {
+    // Top-down edge
+    const x1 = src.x + src.w / 2;
+    const y1 = src.y + src.h;
+    const x2 = dst.x + dst.w / 2;
+    const y2 = dst.y - 6;
+    const midY = (y1 + y2) / 2 + ((idx % 3) - 1) * 8;
+    points = [
+      [x1, y1],
+      [x1, midY],
+      [x2, midY],
+      [x2, y2],
+    ];
+    angle = Math.PI / 2;
+    labelPos = [(x1 + x2) / 2, midY];
+  } else if (Math.abs(dst.y - src.y) <= 40) {
+    // Same-row edge
+    if (dst.x > src.x && dst.x - (src.x + src.w) < 90) {
+      const x1 = src.x + src.w;
+      const y1 = src.y + src.h / 2;
+      const x2 = dst.x - 6;
+      const y2 = dst.y + dst.h / 2;
+      points = [
+        [x1, y1],
+        [(x1 + x2) / 2, y1],
+        [x2, y2],
+      ];
+      angle = 0;
+      labelPos = [(x1 + x2) / 2, y1 - 12];
+    } else if (src.x > dst.x && src.x - (dst.x + dst.w) < 90) {
+      const x1 = src.x;
+      const y1 = src.y + src.h / 2;
+      const x2 = dst.x + dst.w + 6;
+      const y2 = dst.y + dst.h / 2;
+      points = [
+        [x1, y1],
+        [(x1 + x2) / 2, y1],
+        [x2, y2],
+      ];
+      angle = Math.PI;
+      labelPos = [(x1 + x2) / 2, y1 - 12];
+    } else {
+      const x1 = src.x + src.w / 2;
+      const y1 = src.y;
+      const x2 = dst.x + dst.w / 2;
+      const y2 = dst.y - 6;
+      const arcY = src.y - 32 - (idx % 3) * 10;
+      points = [
+        [x1, y1],
+        [x1, arcY],
+        [x2, arcY],
+        [x2, y2],
+      ];
+      angle = Math.PI / 2;
+      labelPos = [(x1 + x2) / 2, arcY];
+    }
+  } else {
+    // Upward edge
+    const x1 = src.x + src.w / 2;
+    const y1 = src.y;
+    const x2 = dst.x + dst.w / 2;
+    const y2 = dst.y + dst.h + 6;
+    const midY = (y1 + y2) / 2;
+    points = [
+      [x1, y1],
+      [x1, midY],
+      [x2, midY],
+      [x2, y2],
+    ];
+    angle = -Math.PI / 2;
+    labelPos = [(x1 + x2) / 2, midY];
+  }
+
+  return { points, angle, labelPos };
+}
+
 function buildBlueprintSvg(graph) {
   const gen = rough.generator();
   const { width, height, title, subtitle, nodes, edges } = graph;
@@ -277,58 +363,62 @@ function buildBlueprintSvg(graph) {
   );
 
   // Connector arrows
+  const showEdgeLabels = edges.length <= 24;
+  const edgeLabelOverlays = [];
+
   edges.forEach((edge, idx) => {
     const src = nodeMap.get(edge.from);
     const dst = nodeMap.get(edge.to);
     if (!src || !dst) return;
 
-    const x1 = src.x + src.w / 2;
-    const y1 = src.y + src.h;
-    const x2 = dst.x + dst.w / 2;
-    const y2 = dst.y - 6;
+    const { points, angle, labelPos } = computeEdgeGeometry(src, dst, idx);
+    const [x2, y2] = points[points.length - 1];
+    const color = edge.color || "#00F3FF";
 
-    const midY = (y1 + y2) / 2;
-    const curve = gen.curve(
-      [
-        [x1, y1],
-        [x1, midY],
-        [x2, midY],
-        [x2, y2],
-      ],
-      {
-        stroke: edge.color || "#00F3FF",
-        strokeWidth: 1.6,
-        roughness: 1.4,
-        seed: 100 + idx,
-      }
-    );
+    const curve = gen.curve(points, {
+      stroke: color,
+      strokeWidth: 1.6,
+      roughness: 1.3,
+      seed: 100 + idx,
+    });
     svgParts.push(drawableToSvgPaths(gen, curve));
 
-    // Hand-drawn arrowhead pointing down into target box
+    const headLen = 11;
+    const left = [
+      x2 - headLen * Math.cos(angle - 0.55),
+      y2 - headLen * Math.sin(angle - 0.55),
+    ];
+    const right = [
+      x2 - headLen * Math.cos(angle + 0.55),
+      y2 - headLen * Math.sin(angle + 0.55),
+    ];
     svgParts.push(
       drawableToSvgPaths(
         gen,
-        gen.linearPath(
-          [
-            [x2 - 7, y2 - 10],
-            [x2, y2],
-            [x2 + 7, y2 - 10],
-          ],
-          {
-            stroke: edge.color || "#00F3FF",
-            strokeWidth: 1.6,
-            roughness: 0.9,
-            seed: 300 + idx,
-          }
-        )
+        gen.linearPath([left, [x2, y2], right], {
+          stroke: color,
+          strokeWidth: 1.6,
+          roughness: 0.9,
+          seed: 300 + idx,
+        })
       )
     );
+
+    if (showEdgeLabels && edge.label) {
+      const lbl = truncateText(edge.label, 16);
+      const pillW = Math.max(46, lbl.length * 7 + 12);
+      const [lx, ly] = labelPos;
+      edgeLabelOverlays.push(
+        `  <rect x="${lx - pillW / 2}" y="${ly - 9}" width="${pillW}" height="18" rx="4" fill="#0B192C" fill-opacity="0.92" stroke="#1E3A5F" stroke-width="1" />`,
+        `  <text x="${lx}" y="${ly + 3}" text-anchor="middle" fill="${color}" font-family="Consolas, 'Courier New', monospace" font-size="10">${escapeXml(lbl)}</text>`
+      );
+    }
   });
 
   // Module boxes
   nodes.forEach((node, idx) => {
     const rect = gen.rectangle(node.x, node.y, node.w, node.h, {
-      fill: "rgba(14, 34, 60, 0.88)",
+      fill: "rgba(14, 34, 60, 0.90)",
       fillStyle: "solid",
       stroke: node.accent || "#F8FAFC",
       strokeWidth: 2.0,
@@ -338,10 +428,12 @@ function buildBlueprintSvg(graph) {
     svgParts.push(drawableToSvgPaths(gen, rect));
 
     svgParts.push(
-      `  <text x="${node.x + node.w / 2}" y="${node.y + 38}" text-anchor="middle" fill="#F8FAFC" font-family="Consolas, 'Courier New', monospace" font-size="16" font-weight="bold">${escapeXml(node.label)}</text>`,
-      `  <text x="${node.x + node.w / 2}" y="${node.y + 62}" text-anchor="middle" fill="#70C4E8" font-family="Consolas, 'Courier New', monospace" font-size="12">${escapeXml(node.sublabel || "")}</text>`
+      `  <text x="${node.x + node.w / 2}" y="${node.y + 38}" text-anchor="middle" fill="#F8FAFC" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="bold">${escapeXml(truncateText(node.label, 22))}</text>`,
+      `  <text x="${node.x + node.w / 2}" y="${node.y + 62}" text-anchor="middle" fill="#70C4E8" font-family="Consolas, 'Courier New', monospace" font-size="12">${escapeXml(truncateText(node.sublabel || "", 26))}</text>`
     );
   });
+
+  svgParts.push(...edgeLabelOverlays);
 
   svgParts.push(
     `  <text x="56" y="${height - 42}" fill="#70C4E8" font-family="Consolas, 'Courier New', monospace" font-size="12">EDITABLE SOURCE: ${escapeXml(path.basename(graph.excalidrawName || "architecture.excalidraw"))}</text>`,
@@ -441,10 +533,12 @@ function buildExcalidrawJson(graph) {
     const dst = nodeMap.get(edge.to);
     if (!src || !dst) return;
 
-    const startX = src.x + src.w / 2;
-    const startY = src.y + src.h;
-    const dx = dst.x + dst.w / 2 - startX;
-    const dy = dst.y - startY;
+    const { points } = computeEdgeGeometry(src, dst, idx);
+    const [startX, startY] = points[0];
+    const [endX, endY] = points[points.length - 1];
+    const relPoints = points.map(([px, py]) => [px - startX, py - startY]);
+    const dx = endX - startX;
+    const dy = endY - startY;
 
     elements.push({
       id: `edge_${idx}`,
@@ -461,10 +555,7 @@ function buildExcalidrawJson(graph) {
       strokeStyle: "solid",
       roughness: 2,
       opacity: 100,
-      points: [
-        [0, 0],
-        [dx, dy],
-      ],
+      points: relPoints,
       endArrowhead: "arrow",
       startArrowhead: null,
       seed: seed++,

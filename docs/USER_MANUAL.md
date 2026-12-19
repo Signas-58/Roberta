@@ -1,6 +1,6 @@
 # Roberta — User Manual
 
-> **Generated:** 2026-12-12  
+> **Generated:** 2026-12-20  
 > **Visual Style:** Roberta Blueprint Scribble-Sketch (`#0B192C` Navy + `#00F3FF` Cyan Ink)
 
 ## 1. Overview
@@ -51,11 +51,21 @@ C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_c
 # Learn coding & UI DNA from reference repositories
 C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py learn --repos "C:\Workspace\RepoA" "C:\Workspace\RepoB"
 
-# Generate Rough.js Blueprint SVG + editable .excalidraw connector map
-C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py diagram --path . --out docs/diagrams
+# Generate AST-traced Rough.js Blueprint SVG + editable .excalidraw connector map
+C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py diagram --path . --out docs/diagrams --mode ast
 
-# Convert a UI screenshot into a Blueprint Scribble-Sketch wireframe
+# Capture live web routes via headless Chrome/Edge and turn them into Blueprint sketches
+C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py capture --urls "http://localhost:3000/" --out-dir docs/sketches --viewport desktop --sketch
+
+# Convert an existing UI screenshot into a Blueprint Scribble-Sketch wireframe
 C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py sketch --input screen.png --output docs/sketches/screen-sketch.png --title "DASHBOARD"
+
+# Export docs/USER_MANUAL.md to standalone Blueprint HTML + PDF
+C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py export-manual --path . --pdf
+
+# Check or bump Semantic Version (MAJOR.MINOR.PATCH) & sync README.md
+C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py release --check --path .
+C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py release --bump minor --summary "Describe milestone" --path .
 
 # Audit architecture drift & hardcoded secret risks
 C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py audit --path .
