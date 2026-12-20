@@ -1,6 +1,6 @@
 # Roberta
 
-**Version:** `v0.3.0`
+**Version:** `v0.3.1`
 
 <p align="center">
   <img src="assets/roberta.png" alt="Roberta" width="420" />
@@ -41,6 +41,8 @@ Read the full **[User Manual](docs/USER_MANUAL.md)** for CLI commands, Antigravi
 
 
 
+
+- **v0.3.1** (2026-12-20): Add 25s TimeoutExpired guard around npm audit in production_auditor.py.
 - **v0.3.0** (2026-12-20): v0.3.0: AST-traced module/route connector maps (diagram --mode ast), standalone Blueprint HTML/PDF manual export (export-manual --pdf), and headless multi-route UI capture (capture --sketch).
 - **v0.2.2** (2026-12-14): Ignore Maven/Rust target/ build output and *.min.js vendor bundles in auditor; added baseline coding & UI DNA from 7 repos.
 - **v0.2.1** (2026-12-14): Ignore .vscode/ and .idea/ editor folders in repo watcher and .gitignore.

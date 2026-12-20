@@ -1,6 +1,6 @@
 [project]
 name = "roberta-se-toolkit"
-version = "0.3.0"
+version = "0.3.1"
 description = "Roberta — Global Software Engineering Companion, Context Engine & Blueprint Scribble-Sketch Toolkit for Google Antigravity"
 readme = "README.md"
 requires-python = ">=3.11"

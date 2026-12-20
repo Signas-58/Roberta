@@ -4,6 +4,7 @@
 > **Managed by:** Roberta SE Toolkit
 
 ## Completed
+- [x] (2026-12-20) Released v0.3.1: Add 25s TimeoutExpired guard around npm audit in production_auditor.py.
 - [x] (2026-12-20) Released v0.3.0: v0.3.0: AST-traced module/route connector maps (diagram --mode ast), standalone Blueprint HTML/PDF manual export (export-manual --pdf), and headless multi-route UI capture (capture --sketch).
 - [x] (2026-12-20) Part I complete: engine/manual_exporter.py (Blueprint standalone HTML + zero-dep headless Chrome/Edge PDF), export-manual CLI, 11/11 checks passing.
 - [x] (2026-12-20) Part H complete: engine/ast_graph.py (Python AST + JS/TS import/route/API graph extractor), Rough.js multi-direction edge routing & labels, and diagram --mode ast|folders|auto verified (10/10).

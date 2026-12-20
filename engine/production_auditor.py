@@ -271,13 +271,28 @@ def _check_infra_and_hygiene(
         # Check package-lock.json in root or engine/
         for lock_dir in (project_root, project_root / "engine"):
             if (lock_dir / "package-lock.json").exists():
-                proc = subprocess.run(
-                    ["npm.cmd", "audit", "--json"],
-                    cwd=str(lock_dir),
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                )
+                try:
+                    proc = subprocess.run(
+                        ["npm.cmd", "audit", "--json"],
+                        cwd=str(lock_dir),
+                        capture_output=True,
+                        text=True,
+                        timeout=25,
+                        check=False,
+                    )
+                except subprocess.TimeoutExpired:
+                    findings.append(
+                        {
+                            "rule": "INFRA-NPM-AUDIT-TIMEOUT",
+                            "pillar": "5. Infra, Scale & UX",
+                            "tier": 1,
+                            "severity": "INFO",
+                            "file": (lock_dir / "package-lock.json").relative_to(project_root).as_posix(),
+                            "line": 0,
+                            "message": "npm audit timed out after 25s; re-run when registry access is responsive.",
+                        }
+                    )
+                    continue
                 try:
                     data = json.loads(proc.stdout or "{}")
                     vulns = data.get("metadata", {}).get("vulnerabilities", {})
