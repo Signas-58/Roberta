@@ -1,37 +1,31 @@
 ---
 name: se-manual
-description: Generate a Blueprint Scribble-Sketch User Manual (docs/USER_MANUAL.md, .html, and .pdf) with AST-traced Rough.js/Excalidraw system connector maps and automated headless UI route sketches.
+description: Generate a Sketchy Blueprint User Manual (docs/USER_MANUAL.md, .html, and vector .pdf in blueprint or paper themes) with AST-traced Rough.js/Excalidraw maps and Playwright storyboard captures.
 ---
 
 # Roberta Skill: `se-manual`
 
-Use this skill whenever the user asks to generate a User Manual, visual architecture diagrams, or Blueprint Scribble-Sketch illustrations of an application.
+Use this skill whenever building or updating user manuals, visual flows, or Blueprint Scribble-Sketch documentation. **Role split:** You (the Agent) act as the **Director** by defining user flows in `.se-context/manual-storyboard.json`; Roberta acts as the **Camera & Publisher** via `manual --sync`.
 
 ## Visual Standard
-- Deep blueprint navy canvas (`#0B192C`) with `#1E3A5F` engineering grid lines
-- Crisp white (`#F8FAFC`) and neon-cyan (`#00F3FF`) hand-drawn ink outlines
-- Editable `.excalidraw` JSON paired with rendered `.svg` connector maps
-- Shareable standalone Blueprint `.html` & `.pdf` handouts
+- Deep blueprint navy (`#0B192C`) + cyan (`#00F3FF`) in `--theme blueprint`, or ink-saver vellum (`#F8FAFC`) + cobalt (`#1E3A8A`) in `--theme paper`
+- Inline local `Rough.js` hand-drawn borders, CAD Title Block cover stamp, and `SHEET` print footers
+- Numbered circular ink badges (`1`, `2`, `3`) aligned to CSS DOM bounding boxes (with `mock_routes` preventing live API spam)
 
 ## Procedure
 
-1. **Generate AST-Traced Hand-Drawn System Connector Map (`.excalidraw` + `.svg`):**
-   ```powershell
-   C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py diagram --path . --out docs/diagrams --name architecture --mode ast
-   ```
+1. **Author or Update `.se-context/manual-storyboard.json`:**
+   Define `base_url`, optional `start_command`, `mock_routes` (for `POST /api/*`), and sequential `flows`:
+   - Web steps: `goto`, `click`, `fill`, `hover`, `toggle`, `wait`, `viewport` (`desktop` / `mobile`), with `highlight` CSS selector(s)
+   - CLI/AI steps: `cli_run` (captures styled, secret-redacted terminal output PNGs)
 
-2. **Capture Live Routes & Render Blueprint Ink Sketches (When UI Exists):**
-   For running local dev servers (`http://localhost:3000`, etc.), capture desktop (`1440x900`) or mobile (`390x844`) views and convert them straight into Blueprint wireframes:
+2. **Run Unified Manual Sync (`AST Map` + `Storyboard Capture` + `Rough.js HTML/PDF`):**
    ```powershell
-   C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py capture --urls "http://localhost:3000/" --out-dir docs/sketches --viewport desktop --sketch
+   C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py manual --sync --path . --pdf --theme blueprint
    ```
-   Or convert an existing screenshot PNG manually with optional callout annotations (`[{"label": "...", "x": 0.1, "y": 0.1, "w": 0.3, "h": 0.2}]`):
-   ```powershell
-   C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py sketch --input "<screenshot.png>" --output "docs/sketches/<screen>-sketch.png" --title "<SCREEN TITLE>" --callouts "<callouts.json>"
-   ```
+   *(Pass `--theme paper` for physical print handouts, or `--skip-capture` to recompile docs without launching a browser.)*
 
-3. **Compile `docs/USER_MANUAL.md` & Export Standalone HTML / PDF:**
-   Use `C:\Workspace\Roberta\templates\USER_MANUAL.md.tpl` as the base structure, embed `diagrams/architecture.svg` and `sketches/*.png`, document env variable names (never values), and export shareable handouts:
+3. **Custom Annotated Screenshots (Optional Ad-Hoc):**
    ```powershell
-   C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py export-manual --path . --pdf
+   C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py sketch --input "<screenshot.png>" --output "docs/sketches/<screen>-sketch.png" --title "<TITLE>" --callouts "<callouts.json>"
    ```

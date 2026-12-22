@@ -33,7 +33,7 @@ def run_cli(*args: str, expect_ok: bool = True) -> subprocess.CompletedProcess[s
 
 
 def main() -> int:
-    print("Running Roberta End-to-End Verification Suite (13 checks)...")
+    print("Running Roberta End-to-End Verification Suite (16 checks)...")
 
     with tempfile.TemporaryDirectory(prefix="roberta_verify_") as tmp:
         ws = Path(tmp) / "sample_app"
@@ -346,9 +346,182 @@ def main() -> int:
             "PRIVACY-LOCALSTORAGE-SENSITIVE",
             "AI-NO-MAX-TOKENS",
         }.issubset(ai_rules), f"Missing Pillar 6 findings: {ai_rules}"
-        print("  [13/13] PASS — 06-ai-safety-guardrails, force_ask hook & Pillar 6 audit verified")
+        print("  [13/14] PASS — 06-ai-safety-guardrails, force_ask hook & Pillar 6 audit verified")
 
-    print("\nALL 13 ROBERTA VERIFICATION CHECKS PASSED!")
+        # 14. Interactive Storyboard Engine (Playwright + mock_routes + DOM boxes + cli_run redaction)
+        sb_ws = Path(tmp) / "storyboard_app"
+        (sb_ws / ".se-context").mkdir(parents=True)
+        run_cli("init", "--path", str(sb_ws), "--name", "StoryboardDemo")
+        assert (sb_ws / ".se-context" / "manual-storyboard.json").exists()
+
+        class _InteractiveMockHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = (
+                    b"<!doctype html><html><body style='background:#0f172a;color:#f8fafc;padding:40px;font-family:sans-serif;'>"
+                    b"<h1 id='title'>Contact Demo</h1>"
+                    b"<input id='email-input' placeholder='Email' style='padding:8px;width:260px;' />"
+                    b"<button id='send-btn' onclick=\"fetch('/api/contact',{method:'POST'}).then(r=>r.json()).then(d=>{document.getElementById('status').textContent=d.mocked?'MOCKED_OK':'LIVE';});\">Send</button>"
+                    b"<div id='status' style='margin-top:20px;padding:12px;border:1px solid #00f3ff;'>IDLE</div>"
+                    b"</body></html>"
+                )
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_POST(self):
+                raise AssertionError("mock_routes failed to intercept POST /api/contact!")
+
+            def log_message(self, format, *args):
+                pass
+
+        sb_server = ThreadingHTTPServer(("127.0.0.1", 0), _InteractiveMockHandler)
+        sb_port = sb_server.server_address[1]
+        sb_thread = threading.Thread(target=sb_server.serve_forever, daemon=True)
+        sb_thread.start()
+        try:
+            sb_file = sb_ws / ".se-context" / "manual-storyboard.json"
+            sb_file.write_text(
+                json.dumps(
+                    {
+                        "project": "StoryboardDemo",
+                        "base_url": f"http://127.0.0.1:{sb_port}",
+                        "mock_routes": [
+                            {
+                                "url_pattern": "**/api/contact",
+                                "method": "POST",
+                                "status": 200,
+                                "body": {"success": True, "mocked": True},
+                            }
+                        ],
+                        "flows": [
+                            {
+                                "name": "Interactive Form & CLI",
+                                "viewport": "desktop",
+                                "steps": [
+                                    {
+                                        "action": "goto",
+                                        "target": "/",
+                                        "caption": "Open form",
+                                        "highlight": ["#email-input", "#send-btn"],
+                                    },
+                                    {
+                                        "action": "fill",
+                                        "target": "#email-input",
+                                        "value": "hr@example.com",
+                                        "caption": "Fill email field",
+                                        "highlight": "#email-input",
+                                    },
+                                    {
+                                        "action": "click",
+                                        "target": "#send-btn",
+                                        "caption": "Submit mocked form",
+                                        "highlight": "#status",
+                                    },
+                                    {
+                                        "action": "cli_run",
+                                        "target": f'"{PYTHON}" -c "print(\'ghp_\' + \'FAKE123456\' * 3)"',
+                                        "caption": "Capture redacted CLI output",
+                                    },
+                                ],
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            sb_out_dir = sb_ws / "docs" / "manual-assets"
+            sb_res = json.loads(
+                run_cli("capture", "--path", str(sb_ws), "--out-dir", str(sb_out_dir), "--json").stdout
+            )
+            assert sb_res["total_steps"] == 4
+            assert len(sb_res["steps"][0]["callouts"]) == 2
+            assert sb_res["steps"][0]["callouts"][0]["units"] == "css"
+            assert Path(sb_ws / sb_res["steps"][3]["sketch_image"]).exists()
+            with Image.open(sb_ws / sb_res["steps"][0]["sketch_image"]) as st_im:
+                assert st_im.size == (1920, 1080)
+        finally:
+            sb_server.shutdown()
+            sb_server.server_close()
+        print("  [14/15] PASS — Playwright storyboard, mock_routes, DOM boxes & CLI redaction verified")
+
+        # 15. Sketchy Rough.js Blueprint/Paper HTML & PDF Manual Compiler (manual --sync)
+        man_paper = json.loads(
+            run_cli(
+                "manual",
+                "--sync",
+                "--path",
+                str(sb_ws),
+                "--theme",
+                "paper",
+                "--pdf",
+                "--skip-capture",
+                "--json",
+            ).stdout
+        )
+        paper_html = Path(man_paper["output_html"]).read_text(encoding="utf-8")
+        assert "theme-paper" in paper_html
+        assert "cad-title-block" in paper_html
+        assert "window.rough" in paper_html or "var rough=" in paper_html
+        assert man_paper["capture_steps"] == 4
+        assert man_paper["pdf_generated"] and Path(man_paper["output_pdf"]).read_bytes().startswith(b"%PDF-")
+
+        man_bp = json.loads(
+            run_cli(
+                "manual",
+                "--sync",
+                "--path",
+                str(sb_ws),
+                "--theme",
+                "blueprint",
+                "--pdf",
+                "--skip-capture",
+                "--json",
+            ).stdout
+        )
+        assert "theme-blueprint" in Path(man_bp["output_html"]).read_text(encoding="utf-8")
+        assert man_bp["pdf_generated"] and Path(man_bp["output_pdf"]).read_bytes().startswith(b"%PDF-")
+        print("  [15/16] PASS — manual --sync compiled Rough.js blueprint/paper HTML & vector PDF")
+
+        # 16. Cross-Agent sync-rules (WinError 1314 symlink fallback + --check) & Storyboard Watcher
+        sr_ws = Path(tmp) / "sync_repo"
+        sr_ws.mkdir(parents=True)
+        sr_res = json.loads(run_cli("sync-rules", "--path", str(sr_ws), "--json").stdout)
+        assert len(sr_res["results"]) == 3
+        for tgt in ("AGENTS.md", ".windsurfrules", "CODEX.md"):
+            assert (sr_ws / tgt).exists()
+        assert run_cli("sync-rules", "--path", str(sr_ws), "--check", "--strict").returncode == 0
+
+        # Tamper .windsurfrules -> --check --strict must detect staleness (if copy mode)
+        wind_file = sr_ws / ".windsurfrules"
+        if not wind_file.is_symlink():
+            wind_file.write_text("stale content\n", encoding="utf-8")
+            stale_chk = run_cli("sync-rules", "--path", str(sr_ws), "--check", "--strict", expect_ok=False)
+            assert stale_chk.returncode == 1
+
+        # Verify Stop hook detects new route file without storyboard refresh
+        subprocess.run(["git", "init", "-b", "main"], cwd=str(sb_ws), capture_output=True, check=True)
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=str(sb_ws), capture_output=True, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=str(sb_ws), capture_output=True, check=True)
+        (sb_ws / "README.md").write_text("# StoryboardDemo\n\n**Version:** `v0.1.0`\n", encoding="utf-8")
+        subprocess.run(["git", "add", "."], cwd=str(sb_ws), capture_output=True, check=True)
+        subprocess.run(["git", "commit", "-m", "init"], cwd=str(sb_ws), capture_output=True, check=True)
+
+        (sb_ws / "src" / "app" / "api" / "ping").mkdir(parents=True)
+        (sb_ws / "src" / "app" / "api" / "ping" / "route.ts").write_text("export async function GET() {}\n", encoding="utf-8")
+        sb_stop_payload = json.dumps({
+            "hookEventName": "Stop",
+            "cwd": str(sb_ws),
+            "terminationReason": "NO_TOOL_CALL",
+            "continuationActive": False,
+        })
+        sb_stop = subprocess.run([PYTHON, str(hook_script)], input=sb_stop_payload, capture_output=True, text=True, check=True)
+        sb_stop_out = json.loads(sb_stop.stdout)
+        assert sb_stop_out.get("decision") == "continue" and "manual-storyboard.json" in sb_stop_out.get("reason", "")
+        print("  [16/16] PASS — cross-agent sync-rules & storyboard route watcher verified")
+
+    print("\nALL 16 ROBERTA VERIFICATION CHECKS PASSED!")
     return 0
 
 

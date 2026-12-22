@@ -1,0 +1,67 @@
+{
+  "project": "Roberta",
+  "generated_on": "2026-12-22",
+  "total_steps": 3,
+  "steps": [
+    {
+      "step": 1,
+      "flow": "Roberta CLI & 6-Pillar Production Audit",
+      "action": "cli_run",
+      "caption": "Inspect Roberta unified CLI commands",
+      "viewport": "terminal",
+      "raw_image": "docs/manual-assets/raw/step-01.png",
+      "sketch_image": "docs/manual-assets/step-01.png",
+      "callouts": [
+        {
+          "number": 1,
+          "label": "UNIFIED SE CLI",
+          "x": 0.02,
+          "y": 0.08,
+          "w": 0.94,
+          "h": 0.84,
+          "units": "norm"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "flow": "Roberta CLI & 6-Pillar Production Audit",
+      "action": "cli_run",
+      "caption": "Run Roberta 6-pillar Production & AI Readiness Audit",
+      "viewport": "terminal",
+      "raw_image": "docs/manual-assets/raw/step-02.png",
+      "sketch_image": "docs/manual-assets/step-02.png",
+      "callouts": [
+        {
+          "number": 1,
+          "label": "100/100 AUDIT PASS",
+          "x": 0.02,
+          "y": 0.08,
+          "w": 0.94,
+          "h": 0.84,
+          "units": "norm"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "flow": "Roberta CLI & 6-Pillar Production Audit",
+      "action": "cli_run",
+      "caption": "Verify Semantic Version & README sync status",
+      "viewport": "terminal",
+      "raw_image": "docs/manual-assets/raw/step-03.png",
+      "sketch_image": "docs/manual-assets/step-03.png",
+      "callouts": [
+        {
+          "number": 1,
+          "label": "SEMVER SYNC CHECK",
+          "x": 0.02,
+          "y": 0.08,
+          "w": 0.94,
+          "h": 0.84,
+          "units": "norm"
+        }
+      ]
+    }
+  ]
+}

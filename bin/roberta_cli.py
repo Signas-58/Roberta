@@ -16,6 +16,7 @@ if str(TOOLKIT_ROOT) not in sys.path:
     sys.path.insert(0, str(TOOLKIT_ROOT))
 
 from engine.ast_graph import build_ast_graph
+from engine.capture_engine import capture_routes, run_storyboard
 from engine.context_manager import (
     append_progress,
     create_part_plan,
@@ -24,10 +25,10 @@ from engine.context_manager import (
 )
 from engine.drift_auditor import audit_project, format_audit_report
 from engine.grid_generator import generate_blueprint_grid
-from engine.manual_exporter import export_manual
+from engine.manual_builder import export_manual, sync_manual
 from engine.pattern_learner import compile_dna_markdown, scan_repository
 from engine.production_auditor import format_production_report, run_production_audit
-from engine.screen_capturer import capture_routes
+from engine.rule_sync import DEFAULT_TARGETS, sync_rules
 from engine.sketch_renderer import load_callouts_file, render_ui_sketch
 from engine.version_manager import (
     bump_and_sync_readme,
@@ -287,11 +288,12 @@ def cmd_export_manual(args: argparse.Namespace) -> int:
         input_md=Path(args.input) if args.input else None,
         output_html=Path(args.out) if args.out else None,
         export_pdf=args.pdf,
+        theme=args.theme,
     )
     if args.json:
         print(json.dumps(res, indent=2))
         return 0
-    print(f"Exported Blueprint HTML Manual: {res['output_html']}")
+    print(f"Exported Blueprint HTML Manual ({res['theme']}): {res['output_html']}")
     if res["pdf_requested"]:
         if res["pdf_generated"]:
             print(f"Exported Blueprint PDF Manual:  {res['output_pdf']}")
@@ -300,14 +302,70 @@ def cmd_export_manual(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_manual(args: argparse.Namespace) -> int:
+    res = sync_manual(
+        project_root=Path(args.path),
+        theme=args.theme,
+        export_pdf=args.pdf,
+        run_capture=not args.skip_capture,
+        base_url=args.base_url or None,
+    )
+    if args.json:
+        print(json.dumps(res, indent=2))
+        return 0
+    print(f"Synced User Manual ({res['theme']}): {res['manual_md']}")
+    print(f"  + HTML: {res['output_html']}")
+    if res["output_pdf"]:
+        print(f"  + PDF:  {res['output_pdf']}")
+    if res["capture_skipped_reason"]:
+        print(f"  ! Capture skipped: {res['capture_skipped_reason']}")
+    else:
+        print(f"  + Storyboard steps embedded: {res['capture_steps']}")
+    return 0
+
+
+def cmd_sync_rules(args: argparse.Namespace) -> int:
+    targets = args.targets if args.targets else list(DEFAULT_TARGETS)
+    res = sync_rules(
+        project_root=Path(args.path),
+        targets=targets,
+        check_only=args.check,
+    )
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        action = "Check" if args.check else "Synced"
+        print(f"=== Roberta Cross-Agent Rule {action}: {res['project']} (sha256:{res['sha256']}) ===")
+        for item in res["results"]:
+            print(f"  [{item['status']}] {item['target']} ({item['mode']})")
+    return 1 if (args.check and args.strict and not res["in_sync"]) else 0
+
+
 def cmd_capture(args: argparse.Namespace) -> int:
+    project_root = Path(args.path).resolve()
+    if args.storyboard or not args.urls:
+        out_dir = Path(args.out_dir) if args.out_dir != "docs/sketches" else (project_root / "docs" / "manual-assets")
+        res = run_storyboard(
+            project_root=project_root,
+            storyboard_path=Path(args.storyboard) if args.storyboard else None,
+            out_dir=out_dir,
+            base_url=args.base_url or None,
+        )
+        if args.json:
+            print(json.dumps(res, indent=2))
+            return 0
+        print(f"Executed storyboard ({res['total_steps']} step(s)): {res['manifest_path']}")
+        for s in res["steps"]:
+            print(f"  [{s['step']:02d}] {s['caption']} -> {s['sketch_image']}")
+        return 0
+
     results = capture_routes(
         urls=args.urls,
         out_dir=Path(args.out_dir),
         viewport=args.viewport,
         to_sketch=args.sketch,
         title=args.title,
-        project_root=Path(args.path).resolve(),
+        project_root=project_root,
     )
     if args.json:
         print(json.dumps(results, indent=2))
@@ -434,18 +492,41 @@ def build_parser() -> argparse.ArgumentParser:
     p_exp.add_argument("--path", default=".", help="Target project directory (default: .)")
     p_exp.add_argument("--input", default=None, help="Input Markdown path (default: docs/USER_MANUAL.md)")
     p_exp.add_argument("--out", default=None, help="Output HTML path (default: docs/USER_MANUAL.html)")
-    p_exp.add_argument("--pdf", action="store_true", help="Also compile PDF via local headless Chrome/Edge")
+    p_exp.add_argument("--theme", choices=["blueprint", "paper"], default="blueprint", help="Visual manual theme")
+    p_exp.add_argument("--pdf", action="store_true", help="Also compile PDF via Playwright / local Chrome/Edge")
     p_exp.add_argument("--json", action="store_true", help="Output machine-readable JSON")
     p_exp.set_defaults(func=cmd_export_manual)
 
+    # manual (--sync)
+    p_man = sub.add_parser("manual", help="Run full manual sync pipeline (AST diagram + storyboard capture + HTML/PDF)")
+    p_man.add_argument("--sync", action="store_true", default=True, help="Sync manual assets and build docs")
+    p_man.add_argument("--path", default=".", help="Target project directory (default: .)")
+    p_man.add_argument("--theme", choices=["blueprint", "paper"], default="blueprint", help="Visual manual theme")
+    p_man.add_argument("--pdf", action="store_true", help="Also compile vector PDF")
+    p_man.add_argument("--skip-capture", action="store_true", help="Skip live storyboard execution")
+    p_man.add_argument("--base-url", default="", help="Override storyboard base_url")
+    p_man.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+    p_man.set_defaults(func=cmd_manual)
+
+    # sync-rules
+    p_sr = sub.add_parser("sync-rules", help="Mirror Roberta AGENTS.md into AGENTS.md, .windsurfrules & CODEX.md")
+    p_sr.add_argument("--path", default=".", help="Target project directory (default: .)")
+    p_sr.add_argument("--targets", nargs="*", default=None, help="Target rule filenames")
+    p_sr.add_argument("--check", action="store_true", help="Check whether synced rule files are up to date")
+    p_sr.add_argument("--strict", action="store_true", help="With --check, exit 1 if any target is stale or missing")
+    p_sr.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+    p_sr.set_defaults(func=cmd_sync_rules)
+
     # capture
-    p_cap = sub.add_parser("capture", help="Capture live routes via headless Chrome/Edge (+ optional --sketch)")
-    p_cap.add_argument("--urls", nargs="+", required=True, help="One or more route URLs to capture")
-    p_cap.add_argument("--out-dir", default="docs/sketches", help="Output directory (default: docs/sketches)")
+    p_cap = sub.add_parser("capture", help="Capture live routes or run .se-context/manual-storyboard.json")
+    p_cap.add_argument("--urls", nargs="*", default=[], help="One or more route URLs to capture (omit to run storyboard)")
+    p_cap.add_argument("--storyboard", default=None, help="Path to manual-storyboard.json")
+    p_cap.add_argument("--base-url", default="", help="Override storyboard base_url (e.g. http://127.0.0.1:3000)")
+    p_cap.add_argument("--out-dir", default="docs/sketches", help="Output directory")
     p_cap.add_argument("--viewport", default="1440x900", help="Viewport ('desktop', 'mobile', or 'WxH')")
     p_cap.add_argument("--sketch", action="store_true", help="Also render Blueprint UI Sketch wireframes")
     p_cap.add_argument("--title", default="", help="Optional custom header title for sketches")
-    p_cap.add_argument("--path", default=".", help="Project root for local file:// jailing (default: .)")
+    p_cap.add_argument("--path", default=".", help="Project root (default: .)")
     p_cap.add_argument("--json", action="store_true", help="Output machine-readable JSON")
     p_cap.set_defaults(func=cmd_capture)
 

@@ -48,6 +48,7 @@ def init_context(
         "PROGRESS.md": "PROGRESS.md.tpl",
         "DECISIONS.md": "DECISIONS.md.tpl",
         "TECH_DEBT.md": "TECH_DEBT.md.tpl",
+        "manual-storyboard.json": "manual-storyboard.json.tpl",
     }
 
     written: list[Path] = []

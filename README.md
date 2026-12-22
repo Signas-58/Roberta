@@ -1,6 +1,6 @@
 # Roberta
 
-**Version:** `v0.4.0`
+**Version:** `v0.5.0`
 
 <p align="center">
   <img src="assets/roberta.png" alt="Roberta" width="420" />
@@ -13,8 +13,8 @@ She replaces ad-hoc "vibe coding" with disciplined, spec-driven software enginee
 - **Modular Part-by-Part Planning (`Part A` → `Part N`):** Decomposes work into decoupled modules and pauses for your review and approval before writing code.
 - **Coding & UI Design DNA Learner:** Scans your reference repos to extract recurring folder conventions, libraries, and color/CSS tokens (strictly ignoring `.env*` and secret files).
 - **Living `.se-context/` Documentation:** Maintains `SPEC.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `DECISIONS.md`, and `plans/PART-*.md`.
-- **Blueprint Scribble-Sketch & AST Connector Engine:** Traces real Python AST & JS/TS imports/routes into Rough.js `.svg` + editable `.excalidraw` maps, captures multi-route headless Chrome/Edge screenshots, converts UI screens into `#0B192C` loose-ink wireframes, and exports standalone Blueprint `.html`/`.pdf` User Manuals.
-- **6-Pillar Production & AI Readiness + SemVer Watcher:** Audits tier-filtered (`[T1]`..`[T3]`) security, resilience, DB, testing, infra, AI safety, and supply-chain guardrails, gates destructive commands (`force_ask`), and enforces `README.md` + `MAJOR.MINOR.PATCH` versioning via Antigravity `PreToolUse`/`Stop` hooks.
+- **Blueprint Scribble-Sketch & Autonomous Manual Engine:** Traces Python AST & JS/TS imports/routes into Rough.js `.svg` + editable `.excalidraw` maps, executes `.se-context/manual-storyboard.json` across Playwright Web (`mock_routes` + DOM bounding boxes) and CLI Terminal captures, renders numbered `#0B192C` ink wireframes, and compiles dual-theme (`blueprint` | `paper`) Rough.js `.html` & vector `.pdf` manuals via `manual --sync`.
+- **6-Pillar Production & AI Readiness + Cross-Agent Sync:** Audits tier-filtered (`[T1]`..`[T3]`) security, resilience, DB, testing, infra, AI safety, and supply-chain guardrails, gates destructive commands (`force_ask`), syncs rules across Antigravity/Codex/Windsurf (`sync-rules`), and enforces `README.md` + `MAJOR.MINOR.PATCH` versioning via lifecycle hooks.
 
 ## Architecture
 
@@ -43,6 +43,8 @@ Read the full **[User Manual](docs/USER_MANUAL.md)** for CLI commands, Antigravi
 
 
 
+
+- **v0.5.0** (2026-12-22): Parts L-N (v0.5.0): Playwright storyboard capture_engine (mock_routes, DOM boxes, cli_run), Rough.js dual-theme manual_builder (manual --sync --pdf), and cross-agent sync-rules with Windows symlink fallback.
 - **v0.4.0** (2026-12-22): Part K: added 06-ai-safety-guardrails.md, PreToolUse destructive-command force_ask gate, and Pillar 6 supply-chain/AI/privacy auditor checks.
 - **v0.3.1** (2026-12-20): Add 25s TimeoutExpired guard around npm audit in production_auditor.py.
 - **v0.3.0** (2026-12-20): v0.3.0: AST-traced module/route connector maps (diagram --mode ast), standalone Blueprint HTML/PDF manual export (export-manual --pdf), and headless multi-route UI capture (capture --sketch).

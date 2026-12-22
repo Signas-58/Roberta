@@ -69,10 +69,13 @@ def handle_pre_tool_use(payload: dict) -> dict:
 
     bump = status["suggested_bump"]
     files_preview = ", ".join(status["changed_code_files"][:4])
+    sb_note = ""
+    if status.get("storyboard_needs_sync"):
+        sb_note = " New UI/API/CLI files were added without refreshing `.se-context/manual-storyboard.json` — consider running `manual --sync` too."
     return {
         "decision": "deny",
         "reason": (
-            f"Roberta Pre-Push Gate: {status['reason']} ({files_preview}). "
+            f"Roberta Pre-Push Gate: {status['reason']} ({files_preview}).{sb_note} "
             f"Before pushing to GitHub, update README.md and bump the Semantic Version (MAJOR.MINOR.PATCH) — "
             f"e.g. run `C:\\Workspace\\Roberta\\.venv\\Scripts\\python.exe C:\\Workspace\\Roberta\\bin\\roberta_cli.py "
             f"release --bump {bump} --summary \"<summary>\"`, commit the update, and then push."
@@ -93,18 +96,26 @@ def handle_stop(payload: dict) -> dict:
 
     # On Stop, only inspect uncommitted working-tree changes made during this session
     status = check_readme_sync(Path(cwd), include_unpushed=False)
-    if not status["needs_update"]:
+    if not status["needs_update"] and not status.get("storyboard_needs_sync"):
         return {}
 
     bump = status["suggested_bump"]
-    files_preview = ", ".join(status["changed_code_files"][:4])
+    files_preview = ", ".join((status["changed_code_files"] or status.get("added_route_files") or [])[:4])
+    notes = []
+    if status["needs_update"]:
+        notes.append(
+            f"{status['reason']} ({files_preview}). Check whether README.md "
+            f"(SemVer `{status['current_version']}` -> `{bump}`) and `.se-context/` docs need updating."
+        )
+    if status.get("storyboard_needs_sync"):
+        routes_preview = ", ".join(status.get("added_route_files", [])[:3])
+        notes.append(
+            f"New UI/API/CLI files ({routes_preview}) added — update `.se-context/manual-storyboard.json` "
+            f"and run `roberta_cli.py manual --sync --pdf` if user-facing flows changed."
+        )
     return {
         "decision": "continue",
-        "reason": (
-            f"Roberta Repo Watcher: {status['reason']} ({files_preview}). "
-            f"Please check whether README.md (including MAJOR.MINOR.PATCH version `{status['current_version']}` -> `{bump}`) "
-            f"and `.se-context/` docs should be updated before finishing this turn."
-        ),
+        "reason": "Roberta Repo Watcher: " + " ".join(notes),
     }
 
 

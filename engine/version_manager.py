@@ -123,8 +123,8 @@ def check_readme_sync(project_root: Path, include_unpushed: bool = True) -> dict
     changed_files: set[str] = set()
     added_files: set[str] = set()
 
-    # 1. Working tree + staged changes
-    status_proc = _git(project_root, "status", "--porcelain")
+    # 1. Working tree + staged changes (use -uall so nested untracked routes/files are expanded)
+    status_proc = _git(project_root, "status", "--porcelain", "-uall")
     if status_proc.returncode == 0:
         for line in status_proc.stdout.splitlines():
             if len(line) < 4:
@@ -152,8 +152,20 @@ def check_readme_sync(project_root: Path, include_unpushed: bool = True) -> dict
                             added_files.add(rel)
 
     readme_touched = any(f.lower() == "readme.md" for f in changed_files)
+    storyboard_touched = any("manual-storyboard.json" in f.lower() for f in changed_files)
     code_changes = sorted(f for f in changed_files if _is_substantive_change(f))
     added_code = [f for f in added_files if _is_substantive_change(f)]
+
+    route_added = [
+        f
+        for f in added_code
+        if any(
+            marker in f.lower()
+            for marker in ("page.", "route.", "/api/", "cli.py", "app.py", "main.py")
+        )
+    ]
+    storyboard_exists = (project_root / ".se-context" / "manual-storyboard.json").exists()
+    storyboard_needs_sync = bool(storyboard_exists and route_added and not storyboard_touched)
 
     suggested_bump = "minor" if added_code else "patch"
 
@@ -172,6 +184,8 @@ def check_readme_sync(project_root: Path, include_unpushed: bool = True) -> dict
         "readme_exists": readme_exists,
         "readme_has_semver": readme_has_semver,
         "needs_update": needs_update,
+        "storyboard_needs_sync": storyboard_needs_sync,
+        "added_route_files": route_added,
         "suggested_bump": suggested_bump,
         "changed_code_files": code_changes,
         "readme_touched": readme_touched,

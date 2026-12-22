@@ -27,4 +27,5 @@ After completing an approved part or non-trivial code change, provide a concise 
 - If a workspace lacks `.se-context/` during a non-trivial engineering task, offer to initialize it with the `se-init` skill.
 - Keep `.se-context/PROGRESS.md`, `ARCHITECTURE.md`, and `DECISIONS.md` synced after milestones using `se-track`.
 - **README & SemVer (`MAJOR.MINOR.PATCH`) Sync:** Whenever substantive project code changes — and always before `git push` — check whether `README.md` needs updating and bump its Semantic Version (`patch` for fixes/tweaks, `minor` for new features, `major` for breaking changes) via `roberta_cli.py release --bump <level> --summary "..."`.
+- **Storyboard & Manual Sync:** When UI flows, API routes, or CLI commands change, update `.se-context/manual-storyboard.json` and run `roberta_cli.py manual --sync --pdf` via `se-manual` before marking the part complete.
 - Use `se-manual` (Roberta's `#0B192C` Blueprint Scribble-Sketch & Rough.js `.excalidraw`/`.svg` engine) for visual documentation and `se-tour` for onboarding walkthroughs.

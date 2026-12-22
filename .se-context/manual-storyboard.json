@@ -1,0 +1,32 @@
+{
+  "project": "Roberta",
+  "base_url": "http://127.0.0.1:3000",
+  "start_command": "",
+  "mock_routes": [],
+  "flows": [
+    {
+      "name": "Roberta CLI & 6-Pillar Production Audit",
+      "viewport": "desktop",
+      "steps": [
+        {
+          "action": "cli_run",
+          "target": "\"C:\\Workspace\\Roberta\\.venv\\Scripts\\python.exe\" \"C:\\Workspace\\Roberta\\bin\\roberta_cli.py\" --help",
+          "caption": "Inspect Roberta unified CLI commands",
+          "highlight_label": "UNIFIED SE CLI"
+        },
+        {
+          "action": "cli_run",
+          "target": "\"C:\\Workspace\\Roberta\\.venv\\Scripts\\python.exe\" \"C:\\Workspace\\Roberta\\bin\\roberta_cli.py\" audit --path . --prod",
+          "caption": "Run Roberta 6-pillar Production & AI Readiness Audit",
+          "highlight_label": "100/100 AUDIT PASS"
+        },
+        {
+          "action": "cli_run",
+          "target": "\"C:\\Workspace\\Roberta\\.venv\\Scripts\\python.exe\" \"C:\\Workspace\\Roberta\\bin\\roberta_cli.py\" release --check --path .",
+          "caption": "Verify Semantic Version & README sync status",
+          "highlight_label": "SEMVER SYNC CHECK"
+        }
+      ]
+    }
+  ]
+}

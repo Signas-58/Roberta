@@ -176,7 +176,7 @@
       "isDeleted": false
     },
     {
-      "id": "mod_engine_context_manager_py",
+      "id": "mod_engine_capture_engine_py",
       "type": "rectangle",
       "x": 366,
       "y": 361,
@@ -199,7 +199,7 @@
       "isDeleted": false
     },
     {
-      "id": "mod_engine_context_manager_py_label",
+      "id": "mod_engine_capture_engine_py_label",
       "type": "text",
       "x": 378,
       "y": 383,
@@ -213,19 +213,19 @@
       "strokeStyle": "solid",
       "roughness": 1,
       "opacity": 100,
-      "text": "context_manager.py\nModule",
+      "text": "capture_engine.py\nModule",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "mod_engine_context_manager_py",
+      "containerId": "mod_engine_capture_engine_py",
       "seed": 1016,
       "version": 1,
       "versionNonce": 1017,
       "isDeleted": false
     },
     {
-      "id": "mod_engine_diagram_generator_js",
+      "id": "mod_engine_context_manager_py",
       "type": "rectangle",
       "x": 642,
       "y": 361,
@@ -248,7 +248,7 @@
       "isDeleted": false
     },
     {
-      "id": "mod_engine_diagram_generator_js_label",
+      "id": "mod_engine_context_manager_py_label",
       "type": "text",
       "x": 654,
       "y": 383,
@@ -262,19 +262,19 @@
       "strokeStyle": "solid",
       "roughness": 1,
       "opacity": 100,
-      "text": "diagram_generator.js\nModule",
+      "text": "context_manager.py\nModule",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "mod_engine_diagram_generator_js",
+      "containerId": "mod_engine_context_manager_py",
       "seed": 1020,
       "version": 1,
       "versionNonce": 1021,
       "isDeleted": false
     },
     {
-      "id": "mod_engine_drift_auditor_py",
+      "id": "mod_engine_diagram_generator_js",
       "type": "rectangle",
       "x": 918,
       "y": 361,
@@ -297,7 +297,7 @@
       "isDeleted": false
     },
     {
-      "id": "mod_engine_drift_auditor_py_label",
+      "id": "mod_engine_diagram_generator_js_label",
       "type": "text",
       "x": 930,
       "y": 383,
@@ -311,19 +311,19 @@
       "strokeStyle": "solid",
       "roughness": 1,
       "opacity": 100,
-      "text": "drift_auditor.py\nModule",
+      "text": "diagram_generator.js\nModule",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "mod_engine_drift_auditor_py",
+      "containerId": "mod_engine_diagram_generator_js",
       "seed": 1024,
       "version": 1,
       "versionNonce": 1025,
       "isDeleted": false
     },
     {
-      "id": "mod_engine_grid_generator_py",
+      "id": "mod_engine_drift_auditor_py",
       "type": "rectangle",
       "x": 1194,
       "y": 361,
@@ -346,7 +346,7 @@
       "isDeleted": false
     },
     {
-      "id": "mod_engine_grid_generator_py_label",
+      "id": "mod_engine_drift_auditor_py_label",
       "type": "text",
       "x": 1206,
       "y": 383,
@@ -360,19 +360,19 @@
       "strokeStyle": "solid",
       "roughness": 1,
       "opacity": 100,
-      "text": "grid_generator.py\nModule",
+      "text": "drift_auditor.py\nModule",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "mod_engine_grid_generator_py",
+      "containerId": "mod_engine_drift_auditor_py",
       "seed": 1028,
       "version": 1,
       "versionNonce": 1029,
       "isDeleted": false
     },
     {
-      "id": "mod_engine_manual_exporter_py",
+      "id": "mod_engine_grid_generator_py",
       "type": "rectangle",
       "x": 90,
       "y": 509,
@@ -395,7 +395,7 @@
       "isDeleted": false
     },
     {
-      "id": "mod_engine_manual_exporter_py_label",
+      "id": "mod_engine_grid_generator_py_label",
       "type": "text",
       "x": 102,
       "y": 531,
@@ -409,19 +409,19 @@
       "strokeStyle": "solid",
       "roughness": 1,
       "opacity": 100,
-      "text": "manual_exporter.py\nModule",
+      "text": "grid_generator.py\nModule",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "mod_engine_manual_exporter_py",
+      "containerId": "mod_engine_grid_generator_py",
       "seed": 1032,
       "version": 1,
       "versionNonce": 1033,
       "isDeleted": false
     },
     {
-      "id": "mod_engine_pattern_learner_py",
+      "id": "mod_engine_manual_builder_py",
       "type": "rectangle",
       "x": 366,
       "y": 509,
@@ -444,7 +444,7 @@
       "isDeleted": false
     },
     {
-      "id": "mod_engine_pattern_learner_py_label",
+      "id": "mod_engine_manual_builder_py_label",
       "type": "text",
       "x": 378,
       "y": 531,
@@ -458,19 +458,19 @@
       "strokeStyle": "solid",
       "roughness": 1,
       "opacity": 100,
-      "text": "pattern_learner.py\nModule",
+      "text": "manual_builder.py\nModule",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "mod_engine_pattern_learner_py",
+      "containerId": "mod_engine_manual_builder_py",
       "seed": 1036,
       "version": 1,
       "versionNonce": 1037,
       "isDeleted": false
     },
     {
-      "id": "mod_engine_production_auditor_py",
+      "id": "mod_engine_pattern_learner_py",
       "type": "rectangle",
       "x": 642,
       "y": 509,
@@ -493,7 +493,7 @@
       "isDeleted": false
     },
     {
-      "id": "mod_engine_production_auditor_py_label",
+      "id": "mod_engine_pattern_learner_py_label",
       "type": "text",
       "x": 654,
       "y": 531,
@@ -507,19 +507,19 @@
       "strokeStyle": "solid",
       "roughness": 1,
       "opacity": 100,
-      "text": "production_auditor.py\nModule",
+      "text": "pattern_learner.py\nModule",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "mod_engine_production_auditor_py",
+      "containerId": "mod_engine_pattern_learner_py",
       "seed": 1040,
       "version": 1,
       "versionNonce": 1041,
       "isDeleted": false
     },
     {
-      "id": "mod_engine_screen_capturer_py",
+      "id": "mod_engine_production_auditor_py",
       "type": "rectangle",
       "x": 918,
       "y": 509,
@@ -542,7 +542,7 @@
       "isDeleted": false
     },
     {
-      "id": "mod_engine_screen_capturer_py_label",
+      "id": "mod_engine_production_auditor_py_label",
       "type": "text",
       "x": 930,
       "y": 531,
@@ -556,12 +556,12 @@
       "strokeStyle": "solid",
       "roughness": 1,
       "opacity": 100,
-      "text": "screen_capturer.py\nModule",
+      "text": "production_auditor.py\nModule",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "mod_engine_screen_capturer_py",
+      "containerId": "mod_engine_production_auditor_py",
       "seed": 1044,
       "version": 1,
       "versionNonce": 1045,
@@ -666,9 +666,9 @@
       "isDeleted": false
     },
     {
-      "id": "ext_numpy",
+      "id": "ext_PIL",
       "type": "rectangle",
-      "x": 228,
+      "x": 90,
       "y": 843,
       "width": 236,
       "height": 84,
@@ -689,9 +689,9 @@
       "isDeleted": false
     },
     {
-      "id": "ext_numpy_label",
+      "id": "ext_PIL_label",
       "type": "text",
-      "x": 240,
+      "x": 102,
       "y": 865,
       "width": 212,
       "height": 44,
@@ -703,21 +703,21 @@
       "strokeStyle": "solid",
       "roughness": 1,
       "opacity": 100,
-      "text": "numpy\nExternal Lib",
+      "text": "PIL\nExternal Lib",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "ext_numpy",
+      "containerId": "ext_PIL",
       "seed": 1056,
       "version": 1,
       "versionNonce": 1057,
       "isDeleted": false
     },
     {
-      "id": "ext_PIL",
+      "id": "ext_numpy",
       "type": "rectangle",
-      "x": 504,
+      "x": 366,
       "y": 843,
       "width": 236,
       "height": 84,
@@ -738,9 +738,9 @@
       "isDeleted": false
     },
     {
-      "id": "ext_PIL_label",
+      "id": "ext_numpy_label",
       "type": "text",
-      "x": 516,
+      "x": 378,
       "y": 865,
       "width": 212,
       "height": 44,
@@ -752,21 +752,21 @@
       "strokeStyle": "solid",
       "roughness": 1,
       "opacity": 100,
-      "text": "PIL\nExternal Lib",
+      "text": "numpy\nExternal Lib",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "ext_PIL",
+      "containerId": "ext_numpy",
       "seed": 1060,
       "version": 1,
       "versionNonce": 1061,
       "isDeleted": false
     },
     {
-      "id": "ext_roughjs",
+      "id": "ext_playwright",
       "type": "rectangle",
-      "x": 780,
+      "x": 642,
       "y": 843,
       "width": 236,
       "height": 84,
@@ -787,9 +787,9 @@
       "isDeleted": false
     },
     {
-      "id": "ext_roughjs_label",
+      "id": "ext_playwright_label",
       "type": "text",
-      "x": 792,
+      "x": 654,
       "y": 865,
       "width": 212,
       "height": 44,
@@ -801,12 +801,12 @@
       "strokeStyle": "solid",
       "roughness": 1,
       "opacity": 100,
-      "text": "roughjs\nExternal Pkg",
+      "text": "playwright\nExternal Lib",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "ext_roughjs",
+      "containerId": "ext_playwright",
       "seed": 1064,
       "version": 1,
       "versionNonce": 1065,
@@ -815,7 +815,7 @@
     {
       "id": "ext_cv2",
       "type": "rectangle",
-      "x": 1056,
+      "x": 918,
       "y": 843,
       "width": 236,
       "height": 84,
@@ -838,7 +838,7 @@
     {
       "id": "ext_cv2_label",
       "type": "text",
-      "x": 1068,
+      "x": 930,
       "y": 865,
       "width": 212,
       "height": 44,
@@ -859,6 +859,55 @@
       "seed": 1068,
       "version": 1,
       "versionNonce": 1069,
+      "isDeleted": false
+    },
+    {
+      "id": "ext_roughjs",
+      "type": "rectangle",
+      "x": 1194,
+      "y": 843,
+      "width": 236,
+      "height": 84,
+      "angle": 0,
+      "strokeColor": "#70C4E8",
+      "backgroundColor": "#0e223c",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 1070,
+      "version": 1,
+      "versionNonce": 1071,
+      "isDeleted": false
+    },
+    {
+      "id": "ext_roughjs_label",
+      "type": "text",
+      "x": 1206,
+      "y": 865,
+      "width": 212,
+      "height": 44,
+      "angle": 0,
+      "strokeColor": "#f8fafc",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "text": "roughjs\nExternal Pkg",
+      "fontSize": 15,
+      "fontFamily": 3,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "containerId": "ext_roughjs",
+      "seed": 1072,
+      "version": 1,
+      "versionNonce": 1073,
       "isDeleted": false
     },
     {
@@ -896,9 +945,9 @@
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1070,
+      "seed": 1074,
       "version": 1,
-      "versionNonce": 1071,
+      "versionNonce": 1075,
       "isDeleted": false
     },
     {
@@ -936,9 +985,9 @@
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1072,
+      "seed": 1076,
       "version": 1,
-      "versionNonce": 1073,
+      "versionNonce": 1077,
       "isDeleted": false
     },
     {
@@ -946,7 +995,7 @@
       "type": "arrow",
       "x": 622,
       "y": 259,
-      "width": 414,
+      "width": 138,
       "height": 96,
       "angle": 0,
       "strokeColor": "#00F3FF",
@@ -966,19 +1015,19 @@
           56
         ],
         [
-          414,
+          138,
           56
         ],
         [
-          414,
+          138,
           96
         ]
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1074,
+      "seed": 1078,
       "version": 1,
-      "versionNonce": 1075,
+      "versionNonce": 1079,
       "isDeleted": false
     },
     {
@@ -1016,9 +1065,9 @@
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1076,
+      "seed": 1080,
       "version": 1,
-      "versionNonce": 1077,
+      "versionNonce": 1081,
       "isDeleted": false
     },
     {
@@ -1056,9 +1105,9 @@
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1078,
+      "seed": 1082,
       "version": 1,
-      "versionNonce": 1079,
+      "versionNonce": 1083,
       "isDeleted": false
     },
     {
@@ -1096,9 +1145,9 @@
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1080,
+      "seed": 1084,
       "version": 1,
-      "versionNonce": 1081,
+      "versionNonce": 1085,
       "isDeleted": false
     },
     {
@@ -1136,9 +1185,9 @@
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1082,
+      "seed": 1086,
       "version": 1,
-      "versionNonce": 1083,
+      "versionNonce": 1087,
       "isDeleted": false
     },
     {
@@ -1176,9 +1225,9 @@
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1084,
+      "seed": 1088,
       "version": 1,
-      "versionNonce": 1085,
+      "versionNonce": 1089,
       "isDeleted": false
     },
     {
@@ -1216,9 +1265,9 @@
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1086,
+      "seed": 1090,
       "version": 1,
-      "versionNonce": 1087,
+      "versionNonce": 1091,
       "isDeleted": false
     },
     {
@@ -1256,9 +1305,9 @@
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1088,
+      "seed": 1092,
       "version": 1,
-      "versionNonce": 1089,
+      "versionNonce": 1093,
       "isDeleted": false
     },
     {
@@ -1266,7 +1315,7 @@
       "type": "arrow",
       "x": 622,
       "y": 259,
-      "width": 138,
+      "width": 414,
       "height": 96,
       "angle": 0,
       "strokeColor": "#00F3FF",
@@ -1286,92 +1335,12 @@
           48
         ],
         [
-          138,
+          414,
           48
         ],
         [
-          138,
+          414,
           96
-        ]
-      ],
-      "endArrowhead": "arrow",
-      "startArrowhead": null,
-      "seed": 1090,
-      "version": 1,
-      "versionNonce": 1091,
-      "isDeleted": false
-    },
-    {
-      "id": "edge_11",
-      "type": "arrow",
-      "x": 208,
-      "y": 445,
-      "width": 276,
-      "height": 58,
-      "angle": 0,
-      "strokeColor": "#00F3FF",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 2,
-      "opacity": 100,
-      "points": [
-        [
-          0,
-          0
-        ],
-        [
-          0,
-          37
-        ],
-        [
-          276,
-          37
-        ],
-        [
-          276,
-          58
-        ]
-      ],
-      "endArrowhead": "arrow",
-      "startArrowhead": null,
-      "seed": 1092,
-      "version": 1,
-      "versionNonce": 1093,
-      "isDeleted": false
-    },
-    {
-      "id": "edge_12",
-      "type": "arrow",
-      "x": 760,
-      "y": 445,
-      "width": 138,
-      "height": 392,
-      "angle": 0,
-      "strokeColor": "#70C4E8",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 2,
-      "opacity": 100,
-      "points": [
-        [
-          0,
-          0
-        ],
-        [
-          0,
-          188
-        ],
-        [
-          138,
-          188
-        ],
-        [
-          138,
-          392
         ]
       ],
       "endArrowhead": "arrow",
@@ -1382,9 +1351,9 @@
       "isDeleted": false
     },
     {
-      "id": "edge_13",
+      "id": "edge_11",
       "type": "arrow",
-      "x": 1036,
+      "x": 208,
       "y": 445,
       "width": 552,
       "height": 58,
@@ -1403,14 +1372,14 @@
         ],
         [
           0,
-          29
+          37
         ],
         [
-          -552,
-          29
+          552,
+          37
         ],
         [
-          -552,
+          552,
           58
         ]
       ],
@@ -1422,11 +1391,11 @@
       "isDeleted": false
     },
     {
-      "id": "edge_14",
+      "id": "edge_12",
       "type": "arrow",
-      "x": 1312,
+      "x": 484,
       "y": 445,
-      "width": 966,
+      "width": 276,
       "height": 392,
       "angle": 0,
       "strokeColor": "#70C4E8",
@@ -1443,14 +1412,14 @@
         ],
         [
           0,
-          204
+          188
         ],
         [
-          -966,
-          204
+          -276,
+          188
         ],
         [
-          -966,
+          -276,
           392
         ]
       ],
@@ -1462,11 +1431,91 @@
       "isDeleted": false
     },
     {
+      "id": "edge_13",
+      "type": "arrow",
+      "x": 484,
+      "y": 445,
+      "width": 1,
+      "height": 58,
+      "angle": 0,
+      "strokeColor": "#00F3FF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          29
+        ],
+        [
+          0,
+          29
+        ],
+        [
+          0,
+          58
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "seed": 1100,
+      "version": 1,
+      "versionNonce": 1101,
+      "isDeleted": false
+    },
+    {
+      "id": "edge_14",
+      "type": "arrow",
+      "x": 484,
+      "y": 445,
+      "width": 828,
+      "height": 58,
+      "angle": 0,
+      "strokeColor": "#00F3FF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          37
+        ],
+        [
+          828,
+          37
+        ],
+        [
+          828,
+          58
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "seed": 1102,
+      "version": 1,
+      "versionNonce": 1103,
+      "isDeleted": false
+    },
+    {
       "id": "edge_15",
       "type": "arrow",
-      "x": 1312,
+      "x": 484,
       "y": 445,
-      "width": 690,
+      "width": 276,
       "height": 392,
       "angle": 0,
       "strokeColor": "#70C4E8",
@@ -1486,92 +1535,12 @@
           188
         ],
         [
-          -690,
+          276,
           188
         ],
         [
-          -690,
+          276,
           392
-        ]
-      ],
-      "endArrowhead": "arrow",
-      "startArrowhead": null,
-      "seed": 1100,
-      "version": 1,
-      "versionNonce": 1101,
-      "isDeleted": false
-    },
-    {
-      "id": "edge_16",
-      "type": "arrow",
-      "x": 760,
-      "y": 509,
-      "width": 276,
-      "height": 58,
-      "angle": 0,
-      "strokeColor": "#00F3FF",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 2,
-      "opacity": 100,
-      "points": [
-        [
-          0,
-          0
-        ],
-        [
-          0,
-          -29
-        ],
-        [
-          -276,
-          -29
-        ],
-        [
-          -276,
-          -58
-        ]
-      ],
-      "endArrowhead": "arrow",
-      "startArrowhead": null,
-      "seed": 1102,
-      "version": 1,
-      "versionNonce": 1103,
-      "isDeleted": false
-    },
-    {
-      "id": "edge_17",
-      "type": "arrow",
-      "x": 760,
-      "y": 509,
-      "width": 276,
-      "height": 58,
-      "angle": 0,
-      "strokeColor": "#00F3FF",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 2,
-      "opacity": 100,
-      "points": [
-        [
-          0,
-          0
-        ],
-        [
-          0,
-          -29
-        ],
-        [
-          276,
-          -29
-        ],
-        [
-          276,
-          -58
         ]
       ],
       "endArrowhead": "arrow",
@@ -1582,14 +1551,14 @@
       "isDeleted": false
     },
     {
-      "id": "edge_18",
+      "id": "edge_16",
       "type": "arrow",
-      "x": 642,
-      "y": 551,
-      "width": 34,
-      "height": 1,
+      "x": 1036,
+      "y": 445,
+      "width": 276,
+      "height": 392,
       "angle": 0,
-      "strokeColor": "#00F3FF",
+      "strokeColor": "#70C4E8",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -1602,12 +1571,16 @@
           0
         ],
         [
-          -17,
-          0
+          0,
+          196
         ],
         [
-          -34,
-          0
+          276,
+          196
+        ],
+        [
+          276,
+          392
         ]
       ],
       "endArrowhead": "arrow",
@@ -1618,12 +1591,12 @@
       "isDeleted": false
     },
     {
-      "id": "edge_19",
+      "id": "edge_17",
       "type": "arrow",
-      "x": 1036,
-      "y": 509,
-      "width": 828,
-      "height": 6,
+      "x": 1312,
+      "y": 445,
+      "width": 552,
+      "height": 58,
       "angle": 0,
       "strokeColor": "#00F3FF",
       "backgroundColor": "transparent",
@@ -1639,15 +1612,15 @@
         ],
         [
           0,
-          -42
+          37
         ],
         [
-          -828,
-          -42
+          -552,
+          37
         ],
         [
-          -828,
-          -6
+          -552,
+          58
         ]
       ],
       "endArrowhead": "arrow",
@@ -1658,47 +1631,11 @@
       "isDeleted": false
     },
     {
-      "id": "edge_20",
+      "id": "edge_18",
       "type": "arrow",
-      "x": 1154,
-      "y": 551,
-      "width": 34,
-      "height": 1,
-      "angle": 0,
-      "strokeColor": "#00F3FF",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 2,
-      "opacity": 100,
-      "points": [
-        [
-          0,
-          0
-        ],
-        [
-          17,
-          0
-        ],
-        [
-          34,
-          0
-        ]
-      ],
-      "endArrowhead": "arrow",
-      "startArrowhead": null,
-      "seed": 1110,
-      "version": 1,
-      "versionNonce": 1111,
-      "isDeleted": false
-    },
-    {
-      "id": "edge_21",
-      "type": "arrow",
-      "x": 1312,
+      "x": 208,
       "y": 593,
-      "width": 138,
+      "width": 276,
       "height": 244,
       "angle": 0,
       "strokeColor": "#70C4E8",
@@ -1718,11 +1655,51 @@
           114
         ],
         [
-          -138,
+          276,
           114
         ],
         [
-          -138,
+          276,
+          244
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "seed": 1110,
+      "version": 1,
+      "versionNonce": 1111,
+      "isDeleted": false
+    },
+    {
+      "id": "edge_19",
+      "type": "arrow",
+      "x": 208,
+      "y": 593,
+      "width": 1,
+      "height": 244,
+      "angle": 0,
+      "strokeColor": "#70C4E8",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          122
+        ],
+        [
+          0,
+          122
+        ],
+        [
+          0,
           244
         ]
       ],
@@ -1734,14 +1711,14 @@
       "isDeleted": false
     },
     {
-      "id": "edge_22",
+      "id": "edge_20",
       "type": "arrow",
-      "x": 1312,
-      "y": 593,
-      "width": 966,
-      "height": 244,
+      "x": 484,
+      "y": 509,
+      "width": 276,
+      "height": 58,
       "angle": 0,
-      "strokeColor": "#70C4E8",
+      "strokeColor": "#00F3FF",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 2,
@@ -1755,15 +1732,15 @@
         ],
         [
           0,
-          122
+          -29
         ],
         [
-          -966,
-          122
+          -276,
+          -29
         ],
         [
-          -966,
-          244
+          -276,
+          -58
         ]
       ],
       "endArrowhead": "arrow",
@@ -1774,11 +1751,91 @@
       "isDeleted": false
     },
     {
+      "id": "edge_21",
+      "type": "arrow",
+      "x": 484,
+      "y": 509,
+      "width": 276,
+      "height": 58,
+      "angle": 0,
+      "strokeColor": "#00F3FF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -29
+        ],
+        [
+          276,
+          -29
+        ],
+        [
+          276,
+          -58
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "seed": 1116,
+      "version": 1,
+      "versionNonce": 1117,
+      "isDeleted": false
+    },
+    {
+      "id": "edge_22",
+      "type": "arrow",
+      "x": 484,
+      "y": 593,
+      "width": 276,
+      "height": 58,
+      "angle": 0,
+      "strokeColor": "#00F3FF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          29
+        ],
+        [
+          276,
+          29
+        ],
+        [
+          276,
+          58
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "seed": 1118,
+      "version": 1,
+      "versionNonce": 1119,
+      "isDeleted": false
+    },
+    {
       "id": "edge_23",
       "type": "arrow",
-      "x": 1312,
+      "x": 484,
       "y": 593,
-      "width": 690,
+      "width": 276,
       "height": 244,
       "angle": 0,
       "strokeColor": "#70C4E8",
@@ -1798,25 +1855,25 @@
           130
         ],
         [
-          -690,
+          276,
           130
         ],
         [
-          -690,
+          276,
           244
         ]
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1116,
+      "seed": 1120,
       "version": 1,
-      "versionNonce": 1117,
+      "versionNonce": 1121,
       "isDeleted": false
     },
     {
       "id": "edge_24",
       "type": "arrow",
-      "x": 1312,
+      "x": 484,
       "y": 509,
       "width": 1,
       "height": 58,
@@ -1848,17 +1905,333 @@
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1118,
+      "seed": 1122,
       "version": 1,
-      "versionNonce": 1119,
+      "versionNonce": 1123,
       "isDeleted": false
     },
     {
       "id": "edge_25",
       "type": "arrow",
+      "x": 484,
+      "y": 509,
+      "width": 552,
+      "height": 58,
+      "angle": 0,
+      "strokeColor": "#00F3FF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -29
+        ],
+        [
+          552,
+          -29
+        ],
+        [
+          552,
+          -58
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "seed": 1124,
+      "version": 1,
+      "versionNonce": 1125,
+      "isDeleted": false
+    },
+    {
+      "id": "edge_26",
+      "type": "arrow",
+      "x": 1036,
+      "y": 509,
+      "width": 276,
+      "height": 58,
+      "angle": 0,
+      "strokeColor": "#00F3FF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -29
+        ],
+        [
+          -276,
+          -29
+        ],
+        [
+          -276,
+          -58
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "seed": 1126,
+      "version": 1,
+      "versionNonce": 1127,
+      "isDeleted": false
+    },
+    {
+      "id": "edge_27",
+      "type": "arrow",
+      "x": 1036,
+      "y": 509,
+      "width": 276,
+      "height": 58,
+      "angle": 0,
+      "strokeColor": "#00F3FF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -29
+        ],
+        [
+          276,
+          -29
+        ],
+        [
+          276,
+          -58
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "seed": 1128,
+      "version": 1,
+      "versionNonce": 1129,
+      "isDeleted": false
+    },
+    {
+      "id": "edge_28",
+      "type": "arrow",
+      "x": 918,
+      "y": 551,
+      "width": 34,
+      "height": 1,
+      "angle": 0,
+      "strokeColor": "#00F3FF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -17,
+          0
+        ],
+        [
+          -34,
+          0
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "seed": 1130,
+      "version": 1,
+      "versionNonce": 1131,
+      "isDeleted": false
+    },
+    {
+      "id": "edge_29",
+      "type": "arrow",
+      "x": 1312,
+      "y": 593,
+      "width": 276,
+      "height": 244,
+      "angle": 0,
+      "strokeColor": "#70C4E8",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          130
+        ],
+        [
+          -276,
+          130
+        ],
+        [
+          -276,
+          244
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "seed": 1132,
+      "version": 1,
+      "versionNonce": 1133,
+      "isDeleted": false
+    },
+    {
+      "id": "edge_30",
+      "type": "arrow",
+      "x": 1312,
+      "y": 593,
+      "width": 828,
+      "height": 244,
+      "angle": 0,
+      "strokeColor": "#70C4E8",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          114
+        ],
+        [
+          -828,
+          114
+        ],
+        [
+          -828,
+          244
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "seed": 1134,
+      "version": 1,
+      "versionNonce": 1135,
+      "isDeleted": false
+    },
+    {
+      "id": "edge_31",
+      "type": "arrow",
+      "x": 1312,
+      "y": 593,
+      "width": 1104,
+      "height": 244,
+      "angle": 0,
+      "strokeColor": "#70C4E8",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          122
+        ],
+        [
+          -1104,
+          122
+        ],
+        [
+          -1104,
+          244
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "seed": 1136,
+      "version": 1,
+      "versionNonce": 1137,
+      "isDeleted": false
+    },
+    {
+      "id": "edge_32",
+      "type": "arrow",
+      "x": 1312,
+      "y": 509,
+      "width": 1104,
+      "height": 6,
+      "angle": 0,
+      "strokeColor": "#00F3FF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 2,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -52
+        ],
+        [
+          -1104,
+          -52
+        ],
+        [
+          -1104,
+          -6
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "startArrowhead": null,
+      "seed": 1138,
+      "version": 1,
+      "versionNonce": 1139,
+      "isDeleted": false
+    },
+    {
+      "id": "edge_33",
+      "type": "arrow",
       "x": 760,
       "y": 657,
-      "width": 276,
+      "width": 1,
       "height": 206,
       "angle": 0,
       "strokeColor": "#00F3FF",
@@ -1878,23 +2251,23 @@
           -103
         ],
         [
-          -276,
+          0,
           -103
         ],
         [
-          -276,
+          0,
           -206
         ]
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1120,
+      "seed": 1140,
       "version": 1,
-      "versionNonce": 1121,
+      "versionNonce": 1141,
       "isDeleted": false
     },
     {
-      "id": "edge_26",
+      "id": "edge_34",
       "type": "arrow",
       "x": 898,
       "y": 259,
@@ -1915,11 +2288,11 @@
         ],
         [
           0,
-          204
+          196
         ],
         [
           -138,
-          204
+          196
         ],
         [
           -138,
@@ -1928,9 +2301,9 @@
       ],
       "endArrowhead": "arrow",
       "startArrowhead": null,
-      "seed": 1122,
+      "seed": 1142,
       "version": 1,
-      "versionNonce": 1123,
+      "versionNonce": 1143,
       "isDeleted": false
     }
   ],

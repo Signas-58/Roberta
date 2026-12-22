@@ -1,19 +1,10 @@
 # Roberta — User Manual
 
-> **Generated:** 2026-12-20  
-> **Visual Style:** Roberta Blueprint Scribble-Sketch (`#0B192C` Navy + `#00F3FF` Cyan Ink)
+> **Version:** `v0.5.0` | **Tier:** `Tier 2` | **Synced:** 2026-12-22  
+> **Visual Standard:** Roberta Sketchy Blueprint Engine
 
-## 1. Overview
-**Roberta** is a global Software Engineering (SE) Companion and Google Antigravity Plugin designed to replace ad-hoc "vibe coding" with disciplined, spec-driven software engineering.
-
-Across every repository you open in Antigravity, Roberta:
-1. **Enforces Modular Part-by-Part Planning (`Part A` → `Part N`):** Decomposes features into decoupled modules and pauses for your discussion and approval before writing code.
-2. **Learns Your Coding & Design DNA:** Scans approved reference repos to extract stack libraries, directory layouts, and UI color/CSS tokens (while strictly ignoring `.env*` and secret files).
-3. **Maintains Living `.se-context/` Docs:** Keeps `SPEC.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `DECISIONS.md`, and `plans/PART-*.md` current.
-4. **Generates Blueprint Scribble-Sketch Visuals:** Converts UI screenshots into `#0B192C` loose-ink wireframes and renders Rough.js + editable `.excalidraw` system connector maps.
-5. **Audits Drift & Secrets:** Flags undocumented modules/routes and catches accidental hardcoded secrets before they ship.
-
----
+## 1. System Overview
+Roberta is a global Software Engineering (SE) Companion and Antigravity Plugin that replaces ad-hoc "vibe coding" with spec-driven, modular software engineering. She learns coding and UI/UX design DNA across projects, enforces Part A → Part N implementation plan approval gates, tracks living `.se-context/` documentation, audits architecture drift, and generates Blueprint Scribble-Sketch UI wireframes and Rough.js/Excalidraw system connector diagrams.
 
 ## 2. System Architecture Map
 
@@ -21,82 +12,28 @@ Across every repository you open in Antigravity, Roberta:
 
 *Editable Excalidraw source:* [docs/diagrams/architecture.excalidraw](diagrams/architecture.excalidraw)
 
----
+## 3. Illustrated User Flows
 
-## 3. Using Roberta in Google Antigravity
+### Roberta CLI & 6-Pillar Production Audit
+**Step 01 (`cli_run` · `terminal`):** Inspect Roberta unified CLI commands
 
-Once installed globally via `scripts/install_global.ps1` into `~/.gemini/config/plugins/roberta/`, Roberta's lean constitution (`rules/AGENTS.md`) and 5 on-demand skills activate automatically across all workspaces:
+![Step 01: Inspect Roberta unified CLI commands](manual-assets/step-01.png)
 
-| Skill | When to Use | Example Prompt |
-| :--- | :--- | :--- |
-| **`se-init`** | Start a project or learn reference DNA | *"Initialize SE context for this repo and learn patterns from my portfolio."* |
-| **`se-plan`** | Before coding any multi-file feature | *"Decompose this dashboard into Part A to Part C and draft Part A Implementation Plan."* |
-| **`se-track`** | After completing a milestone or ADR | *"Update progress, log our database decision, and run a drift audit."* |
-| **`se-manual`** | Generate visual docs & diagrams | *"Generate the Blueprint User Manual and system connector map."* |
-| **`se-tour`** | Returning to a repo after time away | *"Give me a senior tech-lead tour of this project."* |
+**Step 02 (`cli_run` · `terminal`):** Run Roberta 6-pillar Production & AI Readiness Audit
 
----
+![Step 02: Run Roberta 6-pillar Production & AI Readiness Audit](manual-assets/step-02.png)
 
-## 4. Direct CLI Reference
+**Step 03 (`cli_run` · `terminal`):** Verify Semantic Version & README sync status
 
-Invoke Roberta's CLI directly using her isolated `uv` environment:
+![Step 03: Verify Semantic Version & README sync status](manual-assets/step-03.png)
 
-```powershell
-# Initialize .se-context/ in a project
-C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py init --path . --name MyApp
+## 4. Configuration & Environment
 
-# Create a Part A Implementation Plan
-C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py plan --part A --title "Core Engine" --path .
+- No `.env.example` variables declared.
 
-# Learn coding & UI DNA from reference repositories
-C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py learn --repos "C:\Workspace\RepoA" "C:\Workspace\RepoB"
-
-# Generate AST-traced Rough.js Blueprint SVG + editable .excalidraw connector map
-C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py diagram --path . --out docs/diagrams --mode ast
-
-# Capture live web routes via headless Chrome/Edge and turn them into Blueprint sketches
-C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py capture --urls "http://localhost:3000/" --out-dir docs/sketches --viewport desktop --sketch
-
-# Convert an existing UI screenshot into a Blueprint Scribble-Sketch wireframe
-C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py sketch --input screen.png --output docs/sketches/screen-sketch.png --title "DASHBOARD"
-
-# Export docs/USER_MANUAL.md to standalone Blueprint HTML + PDF
-C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py export-manual --path . --pdf
-
-# Check or bump Semantic Version (MAJOR.MINOR.PATCH) & sync README.md
-C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py release --check --path .
-C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py release --bump minor --summary "Describe milestone" --path .
-
-# Audit architecture drift & hardcoded secret risks
-C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py audit --path .
-
-# Run 6-pillar tier-filtered Production & AI Readiness Audit (with optional --tier 1|2|3 and --deps)
-C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py audit --path . --prod --deps
-
-# Run a tech-lead onboarding tour
-C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\bin\roberta_cli.py tour --path . --with-diagram
-```
-
----
-
-## 5. Configuration & Maintenance
-
-- **Sync Global Plugin After Local Edits:**
-  ```powershell
-  powershell -ExecutionPolicy Bypass -File C:\Workspace\Roberta\scripts\install_global.ps1
-  ```
-- **Run Self-Verification Suite:**
-  ```powershell
-  C:\Workspace\Roberta\.venv\Scripts\python.exe C:\Workspace\Roberta\scripts\verify_roberta.py
-  ```
-
----
-
-## 6. Troubleshooting
+## 5. Troubleshooting
 
 | Symptom | Likely Cause | Fix |
 | :--- | :--- | :--- |
-| `npm.ps1 cannot be loaded` on Windows | PowerShell ExecutionPolicy blocks `.ps1` wrappers | Use `npm.cmd install` inside `engine/` |
-| `diagram` fails with `Cannot find package 'roughjs'` | Node dependencies not installed in `engine/` | Run `Set-Location engine; npm.cmd install` |
-| `audit` returns `FAIL` | Potential hardcoded secret detected in a tracked file | Move the secret to `.env` (gitignored) and re-run `audit` |
-| Plugin edits not reflected in other workspaces | Global copy in `~/.gemini/config/plugins/roberta/` is stale | Re-run `scripts/install_global.ps1` |
+| Storyboard capture skipped | Local app server offline & no `start_command` | Start dev server or pass `--base-url` |
+| PDF missing `--theme` colors | Browser print background disabled | Compile via `roberta_cli.py manual --sync --pdf` |

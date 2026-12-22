@@ -243,43 +243,94 @@ def render_ui_sketch(
     draw.line([(frame_x, dim_y - 6), (frame_x, dim_y + 6)], fill=INK_SOFT_BLUE, width=1)
     draw.line([(frame_x + wire_w, dim_y - 6), (frame_x + wire_w, dim_y + 6)], fill=INK_SOFT_BLUE, width=1)
 
-    # Render optional callout boxes (normalized 0..1 or pixel coords relative to screenshot)
+    # Render optional callout boxes (normalized 0..1 or CSS/pixel coords relative to screenshot)
     callouts = callouts or []
+    badge_font = _load_font(16, bold=True)
+    used_left_ys: list[int] = []
+    used_right_ys: list[int] = []
+
+    def _next_free_y(desired_y: int, used_ys: list[int], min_gap: int = 40) -> int:
+        y = max(156, min(ch - 92, desired_y))
+        while any(abs(y - u) < min_gap for u in used_ys):
+            y += min_gap
+            if y > ch - 92:
+                y = max(156, desired_y - min_gap)
+                while any(abs(y - u) < min_gap for u in used_ys) and y > 156:
+                    y -= min_gap
+                break
+        used_ys.append(y)
+        return y
+
     for i, c in enumerate(callouts):
-        label = str(c.get("label", f"COMPONENT {i + 1}")).upper()
+        num = int(c.get("number", i + 1))
+        label = str(c.get("label", f"COMPONENT {num}")).upper()
         rx = float(c.get("x", 0.1))
         ry = float(c.get("y", 0.1))
         rw = float(c.get("w", 0.25))
         rh = float(c.get("h", 0.15))
+        units = str(c.get("units", "")).lower()
+        dsf = float(c.get("device_scale_factor", 1.0))
 
-        # Support normalized (0..1) or raw pixel values
-        if rx <= 1.0 and ry <= 1.0 and rw <= 1.0 and rh <= 1.0:
+        is_normalized = units == "norm" or (
+            units != "css" and units != "px" and rx <= 1.0 and ry <= 1.0 and rw <= 1.0 and rh <= 1.0
+        )
+
+        if is_normalized:
             bx1 = int(frame_x + rx * wire_w)
             by1 = int(frame_y + ry * wire_h)
             bx2 = int(bx1 + rw * wire_w)
             by2 = int(by1 + rh * wire_h)
         else:
-            bx1 = int(frame_x + rx * scale)
-            by1 = int(frame_y + ry * scale)
-            bx2 = int(bx1 + rw * scale)
-            by2 = int(by1 + rh * scale)
+            coord_scale = (dsf * scale) if units == "css" else scale
+            bx1 = int(frame_x + rx * coord_scale)
+            by1 = int(frame_y + ry * coord_scale)
+            bx2 = int(bx1 + rw * coord_scale)
+            by2 = int(by1 + rh * coord_scale)
+
+        # Clamp highlight box cleanly inside wireframe bounds
+        bx1 = max(frame_x + 2, min(frame_x + wire_w - 6, bx1))
+        by1 = max(frame_y + 2, min(frame_y + wire_h - 6, by1))
+        bx2 = max(bx1 + 4, min(frame_x + wire_w - 2, bx2))
+        by2 = max(by1 + 4, min(frame_y + wire_h - 2, by2))
 
         _sketch_rect(draw, (bx1, by1, bx2, by2), INK_CYAN, width=2, roughness=1.7, rng=rng)
 
-        # Place label in left or right margin
+        # Draw circular numbered badge at top-left corner of the highlight box
+        badge_r = 12
+        badge_cx = max(frame_x + badge_r, bx1)
+        badge_cy = max(frame_y + badge_r, by1)
+        draw.ellipse(
+            [badge_cx - badge_r, badge_cy - badge_r, badge_cx + badge_r, badge_cy + badge_r],
+            fill=INK_CYAN,
+            outline=INK_WHITE,
+            width=2,
+        )
+        draw.text((badge_cx, badge_cy), str(num), fill=(11, 25, 44), font=badge_font, anchor="mm")
+
+        # Place numbered badge + label in left or right margin without collisions
         place_left = (bx1 + bx2) / 2 < cw / 2
+        short_label = label if len(label) <= 22 else f"{label[:20]}.."
         if place_left:
-            lx = 56
-            ly = max(160, min(ch - 90, by1))
-            anchor = (lx + 190, ly + 12)
+            lx = 48
+            ly = _next_free_y(by1, used_left_ys)
+            m_cx, m_cy = lx + 12, ly + 12
+            anchor = (min(frame_x - 10, lx + 38 + len(short_label) * 11), ly + 12)
             target = (bx1 - 4, (by1 + by2) // 2)
         else:
-            lx = frame_x + wire_w + 48
-            ly = max(160, min(ch - 90, by1))
-            anchor = (lx - 8, ly + 12)
+            lx = frame_x + wire_w + 36
+            ly = _next_free_y(by1, used_right_ys)
+            m_cx, m_cy = lx + 12, ly + 12
+            anchor = (lx - 6, ly + 12)
             target = (bx2 + 4, (by1 + by2) // 2)
 
-        draw.text((lx, ly), f"[{i + 1}] {label}", fill=INK_WHITE, font=label_font)
+        draw.ellipse(
+            [m_cx - badge_r, m_cy - badge_r, m_cx + badge_r, m_cy + badge_r],
+            fill=FRAME_BG,
+            outline=INK_CYAN,
+            width=2,
+        )
+        draw.text((m_cx, m_cy), str(num), fill=INK_CYAN, font=badge_font, anchor="mm")
+        draw.text((lx + 30, ly + 2), short_label, fill=INK_WHITE, font=label_font)
         _sketch_arrow(draw, anchor, target, INK_CYAN, width=2, rng=rng)
 
     # Footer stamp
