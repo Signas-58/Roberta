@@ -25,6 +25,17 @@ if str(ROBERTA_SOURCE) not in sys.path:
 from engine.version_manager import check_readme_sync
 
 GIT_PUSH_RE = re.compile(r"(?i)\bgit\s+push\b")
+DESTRUCTIVE_CMD_RE = re.compile(
+    r"(?i)(?:"
+    r"\brm\s+-[a-z]*r[a-z]*f\b"
+    r"|\brm\s+-[a-z]*f[a-z]*r\b"
+    r"|\bgit\s+push\b[^\n]*(?:--force\b|--force-with-lease\b|\s-f\b)"
+    r"|\bgit\s+reset\s+--hard\b"
+    r"|\bDROP\s+(?:TABLE|DATABASE|SCHEMA)\b"
+    r"|\bTRUNCATE\s+TABLE\b"
+    r"|\bprisma\s+migrate\s+reset\b"
+    r")"
+)
 
 
 def handle_pre_tool_use(payload: dict) -> dict:
@@ -34,6 +45,17 @@ def handle_pre_tool_use(payload: dict) -> dict:
 
     args = tool_call.get("args") or {}
     cmd_line = str(args.get("CommandLine") or args.get("commandLine") or "")
+
+    if DESTRUCTIVE_CMD_RE.search(cmd_line):
+        return {
+            "decision": "force_ask",
+            "reason": (
+                "Roberta Safety Guardrail (06-ai-safety-guardrails): High-blast-radius destructive command detected "
+                "(e.g., force-push, recursive delete, hard reset, or destructive DB operation). "
+                "Explicit user confirmation is required before execution."
+            ),
+        }
+
     if not GIT_PUSH_RE.search(cmd_line):
         return {}
 

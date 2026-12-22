@@ -17,6 +17,7 @@ Roberta is a global Software Engineering (SE) Companion and Antigravity Plugin t
 - [x] **REQ-07 (Part H):** AST-level Python & JS/TS import, route, and API connector graph extraction (`engine/ast_graph.py`).
 - [x] **REQ-08 (Part I):** Export `docs/USER_MANUAL.md` into self-contained Blueprint `.html` and headless `.pdf` handouts (`engine/manual_exporter.py`).
 - [x] **REQ-09 (Part J):** Capture live multi-route screenshots via headless Chrome/Edge and pipe straight into Blueprint wireframes (`engine/screen_capturer.py`).
+- [x] **REQ-10 (Part K):** Enforce AI safety, supply-chain pinning, destructive-command confirmation (`force_ask`), and offline privacy guardrails (`checklists/06-ai-safety-guardrails.md`).
 
 ## 3. Non-Functional Requirements
 - **Security:** Zero hardcoded secrets or env values in code, DNA profiles, or generated diagrams.

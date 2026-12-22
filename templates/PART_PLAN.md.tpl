@@ -20,10 +20,10 @@
 | Create | `...` | ... |
 
 ## 4. Production & Security Guardrails (Tier-Filtered)
-<!-- Pull only applicable items from C:\Workspace\Roberta\checklists\ matching Project Tier in SPEC.md -->
-- **Security & Validation:** <!-- e.g., Zod/Pydantic input validation, parameterized queries, no hardcoded secrets -->
-- **Resilience & Data:** <!-- e.g., explicit timeouts, accurate HTTP status codes, UTC timestamps, DB indexes -->
-- **Testing & Ops:** <!-- e.g., unit/integration tests, structured logs, mobile/a11y check -->
+<!-- Pull only applicable items from C:\Workspace\Roberta\checklists\ (01..06) matching Project Tier in SPEC.md -->
+- **Security & AI Guardrails:** <!-- e.g., Zod/Pydantic validation, prompt delimiters, max_tokens, no plaintext localStorage tokens -->
+- **Resilience & Data:** <!-- e.g., explicit timeouts, kill-switch flags, accurate HTTP status codes, UTC timestamps, DB indexes -->
+- **Testing, Supply-Chain & Ops:** <!-- e.g., lockfile pinning, unit/integration tests, structured logs with PII redaction, mobile/a11y check -->
 
 ## 5. Pre-Flight Security & Dependency Gate
 - **New Dependencies:** <!-- None, or list + justification -->

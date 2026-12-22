@@ -1,6 +1,6 @@
 # Roberta
 
-**Version:** `v0.3.1`
+**Version:** `v0.4.0`
 
 <p align="center">
   <img src="assets/roberta.png" alt="Roberta" width="420" />
@@ -14,7 +14,7 @@ She replaces ad-hoc "vibe coding" with disciplined, spec-driven software enginee
 - **Coding & UI Design DNA Learner:** Scans your reference repos to extract recurring folder conventions, libraries, and color/CSS tokens (strictly ignoring `.env*` and secret files).
 - **Living `.se-context/` Documentation:** Maintains `SPEC.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `DECISIONS.md`, and `plans/PART-*.md`.
 - **Blueprint Scribble-Sketch & AST Connector Engine:** Traces real Python AST & JS/TS imports/routes into Rough.js `.svg` + editable `.excalidraw` maps, captures multi-route headless Chrome/Edge screenshots, converts UI screens into `#0B192C` loose-ink wireframes, and exports standalone Blueprint `.html`/`.pdf` User Manuals.
-- **5-Pillar Production Readiness & SemVer Watcher:** Audits tier-filtered (`[T1]`..`[T3]`) security, resilience, DB, testing, and infra guardrails, and enforces `README.md` + `MAJOR.MINOR.PATCH` versioning via Antigravity `PreToolUse`/`Stop` hooks.
+- **6-Pillar Production & AI Readiness + SemVer Watcher:** Audits tier-filtered (`[T1]`..`[T3]`) security, resilience, DB, testing, infra, AI safety, and supply-chain guardrails, gates destructive commands (`force_ask`), and enforces `README.md` + `MAJOR.MINOR.PATCH` versioning via Antigravity `PreToolUse`/`Stop` hooks.
 
 ## Architecture
 
@@ -42,6 +42,8 @@ Read the full **[User Manual](docs/USER_MANUAL.md)** for CLI commands, Antigravi
 
 
 
+
+- **v0.4.0** (2026-12-22): Part K: added 06-ai-safety-guardrails.md, PreToolUse destructive-command force_ask gate, and Pillar 6 supply-chain/AI/privacy auditor checks.
 - **v0.3.1** (2026-12-20): Add 25s TimeoutExpired guard around npm audit in production_auditor.py.
 - **v0.3.0** (2026-12-20): v0.3.0: AST-traced module/route connector maps (diagram --mode ast), standalone Blueprint HTML/PDF manual export (export-manual --pdf), and headless multi-route UI capture (capture --sketch).
 - **v0.2.2** (2026-12-14): Ignore Maven/Rust target/ build output and *.min.js vendor bundles in auditor; added baseline coding & UI DNA from 7 repos.

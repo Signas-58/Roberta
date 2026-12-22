@@ -1,11 +1,12 @@
-"""5-Pillar Tier-Filtered Production Readiness Auditor for Roberta SE Toolkit.
+"""6-Pillar Tier-Filtered Production & AI Readiness Auditor for Roberta SE Toolkit.
 
-Scans a repository across 5 engineering domains:
+Scans a repository across 6 engineering domains:
   1. Security & Auth
   2. Resilience & APIs
   3. Database & Data Integrity
   4. Testing & Observability
   5. Infrastructure, Scaling & Dependencies
+  6. AI Safety, Supply-Chain & Privacy
 
 Checks are filtered by Project Tier (1, 2, or 3) from `.se-context/SPEC.md`
 so small Tier 1 portfolios are not overwhelmed by Tier 3 enterprise checks.
@@ -86,6 +87,16 @@ STATIC_RULES: list[tuple[str, str, int, str, str, re.Pattern[str]]] = [
         "MEDIUM",
         "fetch() call without AbortSignal/timeout detected; attach AbortSignal.timeout() or AbortController.",
         re.compile(r"""(?<![.\w])fetch\(\s*[^,)]+(?:\s*,\s*\{(?![^}]*\bsignal\b)[^}]*\})?\s*\)"""),
+    ),
+    (
+        "PRIVACY-LOCALSTORAGE-SENSITIVE",
+        "6. AI Safety & Privacy",
+        1,
+        "HIGH",
+        "Sensitive key stored in plaintext localStorage; move tokens/PII to HttpOnly cookies or encrypted IndexedDB.",
+        re.compile(
+            r"""(?i)localStorage\.setItem\(\s*["'][^"']*(?:token|secret|password|passwd|apikey|api_key|jwt|session|auth)[^"']*["']"""
+        ),
     ),
 ]
 
@@ -313,6 +324,119 @@ def _check_infra_and_hygiene(
                     pass
 
 
+LLM_CALL_RE = re.compile(r"""\b(?:chat\.completions\.create|messages\.create|responses\.create)\(""")
+MAX_TOKENS_RE = re.compile(r"""\b(?:max_tokens|max_completion_tokens|max_output_tokens)\b""")
+
+
+def _check_ai_and_supply_chain(
+    project_root: Path, tier: int, findings: list[dict[str, Any]]
+) -> None:
+    """Check Pillar 6: wildcard dependencies, missing lockfiles, and unbounded LLM calls."""
+    pkg_json = project_root / "package.json"
+    if pkg_json.exists():
+        try:
+            data = json.loads(pkg_json.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            data = {}
+        all_deps = {
+            **(data.get("dependencies") or {}),
+            **(data.get("devDependencies") or {}),
+        }
+        for dep_name, ver_spec in all_deps.items():
+            if str(ver_spec).strip().lower() in {"*", "latest", "x"}:
+                findings.append(
+                    {
+                        "rule": "SUPPLY-WILDCARD-DEP",
+                        "pillar": "6. AI Safety & Privacy",
+                        "tier": 1,
+                        "severity": "HIGH",
+                        "file": "package.json",
+                        "line": 1,
+                        "message": f"Unpinned wildcard/latest dependency '{dep_name}': '{ver_spec}'; pin an explicit SemVer range.",
+                    }
+                )
+        if tier >= 2 and all_deps:
+            has_node_lock = any(
+                (project_root / lock).exists()
+                for lock in ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb", "bun.lock")
+            )
+            if not has_node_lock:
+                findings.append(
+                    {
+                        "rule": "SUPPLY-NO-LOCKFILE",
+                        "pillar": "6. AI Safety & Privacy",
+                        "tier": 2,
+                        "severity": "MEDIUM",
+                        "file": "package.json",
+                        "line": 1,
+                        "message": "No Node lockfile found (package-lock.json / pnpm-lock.yaml / yarn.lock); commit a lockfile to prevent supply-chain drift.",
+                    }
+                )
+
+    pyproject = project_root / "pyproject.toml"
+    if pyproject.exists():
+        py_text = pyproject.read_text(encoding="utf-8", errors="ignore")
+        if re.search(r"""["'][a-zA-Z0-9_-]+\s*(?:==\s*\*|@\s*\*)\s*["']""", py_text):
+            findings.append(
+                {
+                    "rule": "SUPPLY-WILDCARD-DEP",
+                    "pillar": "6. AI Safety & Privacy",
+                    "tier": 1,
+                    "severity": "HIGH",
+                    "file": "pyproject.toml",
+                    "line": 1,
+                    "message": "Unpinned wildcard dependency detected in pyproject.toml; pin explicit version bounds.",
+                }
+            )
+        if tier >= 2 and "dependencies" in py_text:
+            has_py_lock = any(
+                (project_root / lock).exists()
+                for lock in ("uv.lock", "poetry.lock", "pdm.lock", "requirements.lock")
+            )
+            if not has_py_lock:
+                findings.append(
+                    {
+                        "rule": "SUPPLY-NO-LOCKFILE",
+                        "pillar": "6. AI Safety & Privacy",
+                        "tier": 2,
+                        "severity": "MEDIUM",
+                        "file": "pyproject.toml",
+                        "line": 1,
+                        "message": "No Python lockfile found (uv.lock / poetry.lock / pdm.lock); commit a lockfile for reproducible installs.",
+                    }
+                )
+
+    if tier >= 2:
+        for path in _iter_project_files(project_root):
+            if path.suffix.lower() not in CODE_EXTS or path.name in SKIP_SELF_FILES:
+                continue
+            if path.name.lower().endswith((".min.js", ".min.mjs", ".min.cjs")):
+                continue
+            try:
+                lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+            except OSError:
+                continue
+            rel = path.relative_to(project_root).as_posix()
+            for idx, line in enumerate(lines):
+                stripped = line.strip()
+                if stripped.startswith(("#", "//", "*")):
+                    continue
+                if LLM_CALL_RE.search(line):
+                    window = "\n".join(lines[idx : min(len(lines), idx + 12)])
+                    if not MAX_TOKENS_RE.search(window):
+                        findings.append(
+                            {
+                                "rule": "AI-NO-MAX-TOKENS",
+                                "pillar": "6. AI Safety & Privacy",
+                                "tier": 2,
+                                "severity": "MEDIUM",
+                                "file": rel,
+                                "line": idx + 1,
+                                "message": "LLM completion call lacks explicit max_tokens / max_output_tokens cap (cost circuit-breaker risk).",
+                            }
+                        )
+
+
 def run_production_audit(
     project_root: Path,
     tier_override: int | None = None,
@@ -375,6 +499,7 @@ def run_production_audit(
     _check_database_schemas(project_root, tier, findings)
     _check_testing_and_observability(project_root, tier, findings)
     _check_infra_and_hygiene(project_root, tier, include_deps, findings)
+    _check_ai_and_supply_chain(project_root, tier, findings)
 
     # Score calculation (0..100)
     penalty = sum(SEVERITY_PENALTY.get(f["severity"], 0) for f in findings)
@@ -403,7 +528,7 @@ def run_production_audit(
 
 def format_production_report(result: dict[str, Any]) -> str:
     lines = [
-        f"=== Roberta 5-Pillar Production Readiness Audit: {result['project']} ===",
+        f"=== Roberta 6-Pillar Production & AI Readiness Audit: {result['project']} ===",
         f"Project Tier: Tier {result['tier']} | Status: {result['status']} | Readiness Score: {result['score']}/100",
         f"Architecture Drift: {result['drift_status']}",
     ]

@@ -20,6 +20,7 @@ Use this skill before implementing any multi-file feature, architectural change,
    - Schemas, migrations, caching, or PII -> `03-database-data.md`
    - Tests, logging, health endpoints, or releases -> `04-testing-observability.md`
    - Deployment config, scaling, mobile/a11y, or deps -> `05-infra-scale-ux.md`
+   - LLM calls, package installs, paid APIs, localStorage/offline PII, or destructive refactors -> `06-ai-safety-guardrails.md`
 
 3. **Decompose into Decoupled Modules (Part A -> Part N):**
    - Separate the system into independent, testable parts with strict ownership boundaries.

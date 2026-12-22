@@ -33,7 +33,7 @@ def run_cli(*args: str, expect_ok: bool = True) -> subprocess.CompletedProcess[s
 
 
 def main() -> int:
-    print("Running Roberta End-to-End Verification Suite (12 checks)...")
+    print("Running Roberta End-to-End Verification Suite (13 checks)...")
 
     with tempfile.TemporaryDirectory(prefix="roberta_verify_") as tmp:
         ws = Path(tmp) / "sample_app"
@@ -311,9 +311,44 @@ def main() -> int:
             server.shutdown()
             server.server_close()
 
-        print("  [12/12] PASS — capture rendered live route -> Blueprint sketch with SSRF guard")
+        print("  [12/13] PASS — capture rendered live route -> Blueprint sketch with SSRF guard")
 
-    print("\nALL 12 ROBERTA VERIFICATION CHECKS PASSED!")
+        # 13. Pillar 6 AI Safety, Supply-Chain & Destructive-Command Guardrails
+        assert (ROOT / "checklists" / "06-ai-safety-guardrails.md").exists()
+        assert "06-ai-safety-guardrails.md" in (ROOT / "skills" / "se-plan" / "SKILL.md").read_text(encoding="utf-8")
+
+        for bad_cmd in ("git push --force origin main", "rm -rf ./src", "DROP TABLE users;"):
+            dest_payload = json.dumps({
+                "hookEventName": "PreToolUse",
+                "cwd": str(hook_ws),
+                "toolCall": {"id": "d1", "name": "run_command", "args": {"CommandLine": bad_cmd}},
+            })
+            dest_proc = subprocess.run([PYTHON, str(hook_script)], input=dest_payload, capture_output=True, text=True, check=True)
+            assert json.loads(dest_proc.stdout).get("decision") == "force_ask", f"Expected force_ask for: {bad_cmd}"
+
+        ai_ws = Path(tmp) / "ai_app"
+        (ai_ws / "src").mkdir(parents=True)
+        (ai_ws / ".gitignore").write_text(".env\n", encoding="utf-8")
+        (ai_ws / "package.json").write_text(
+            json.dumps({"name": "ai-app", "dependencies": {"openai": "*"}}),
+            encoding="utf-8",
+        )
+        (ai_ws / "src" / "chat.ts").write_text(
+            "localStorage.setItem('auth_token', token);\n"
+            "await client.chat.completions.create({ model: 'gpt-4o-mini', messages });\n",
+            encoding="utf-8",
+        )
+        ai_audit = run_cli("audit", "--path", str(ai_ws), "--prod", "--tier", "2", "--json")
+        ai_rules = {f["rule"] for f in json.loads(ai_audit.stdout)["findings"]}
+        assert {
+            "SUPPLY-WILDCARD-DEP",
+            "SUPPLY-NO-LOCKFILE",
+            "PRIVACY-LOCALSTORAGE-SENSITIVE",
+            "AI-NO-MAX-TOKENS",
+        }.issubset(ai_rules), f"Missing Pillar 6 findings: {ai_rules}"
+        print("  [13/13] PASS — 06-ai-safety-guardrails, force_ask hook & Pillar 6 audit verified")
+
+    print("\nALL 13 ROBERTA VERIFICATION CHECKS PASSED!")
     return 0
 
 

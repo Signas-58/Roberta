@@ -1,9 +1,10 @@
 # Roberta — Progress & Technical Debt (`PROGRESS.md`)
 
-> **Last Updated:** 2026-12-20
+> **Last Updated:** 2026-12-22
 > **Managed by:** Roberta SE Toolkit
 
 ## Completed
+- [x] (2026-12-22) Released v0.4.0: Part K: added 06-ai-safety-guardrails.md, PreToolUse destructive-command force_ask gate, and Pillar 6 supply-chain/AI/privacy auditor checks.
 - [x] (2026-12-20) Released v0.3.1: Add 25s TimeoutExpired guard around npm audit in production_auditor.py.
 - [x] (2026-12-20) Released v0.3.0: v0.3.0: AST-traced module/route connector maps (diagram --mode ast), standalone Blueprint HTML/PDF manual export (export-manual --pdf), and headless multi-route UI capture (capture --sketch).
 - [x] (2026-12-20) Part I complete: engine/manual_exporter.py (Blueprint standalone HTML + zero-dep headless Chrome/Edge PDF), export-manual CLI, 11/11 checks passing.
