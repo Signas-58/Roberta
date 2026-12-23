@@ -27,6 +27,14 @@ TOOLKIT_ROOT = Path(__file__).resolve().parent.parent
 HTML_TEMPLATE = TOOLKIT_ROOT / "templates" / "blueprint-manual.html.tpl"
 ROUGH_BUNDLE = TOOLKIT_ROOT / "engine" / "node_modules" / "roughjs" / "bundled" / "rough.js"
 
+README_ABSTRACT_START = "<!-- ROBERTA:ABSTRACT:START -->"
+README_ABSTRACT_END = "<!-- ROBERTA:ABSTRACT:END -->"
+
+SPEC_META_PREFIX_RE = re.compile(
+    r"^(?:\*\*)?(?:project tier|tier|status|initialized|last updated|managed by|version|author)\s*:",
+    re.IGNORECASE,
+)
+
 BROWSER_CANDIDATES = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -423,14 +431,330 @@ def _read_env_names(project_root: Path) -> list[str]:
     return sorted(set(env_names))
 
 
+def _safe_alt(text: str) -> str:
+    cleaned = re.sub(r"[\r\n\t]+", " ", str(text or "")).strip()
+    return cleaned.replace("[", "(").replace("]", ")")
+
+
+def _safe_cell(text: str) -> str:
+    cleaned = re.sub(r"\s+", " ", str(text or "")).strip()
+    return cleaned.replace("|", "\\|")
+
+
+def _clip_abstract(text: str, max_chars: int = 280) -> str:
+    cleaned = re.sub(r"\s+", " ", text).strip()
+    if not cleaned:
+        return ""
+    sentences = re.split(r"(?<=[.!?])\s+", cleaned)
+    picked: list[str] = []
+    for sent in sentences[:2]:
+        candidate = " ".join([*picked, sent])
+        if len(candidate) <= max_chars or not picked:
+            picked.append(sent)
+        else:
+            break
+    out = " ".join(picked).strip()
+    if len(out) > max_chars:
+        out = out[: max_chars - 3].rsplit(" ", 1)[0].rstrip(",;:") + "..."
+    return out
+
+
+def _extract_project_abstract(project_root: Path, sb_path: Path, fallback: str = "") -> str:
+    if sb_path.exists():
+        try:
+            sb_data = json.loads(sb_path.read_text(encoding="utf-8"))
+            override = str(sb_data.get("abstract", "")).strip()
+            if override:
+                return _clip_abstract(override)
+        except (json.JSONDecodeError, OSError):
+            pass
+
+    spec_file = project_root / ".se-context" / "SPEC.md"
+    if spec_file.exists():
+        para_lines: list[str] = []
+        for raw_ln in spec_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            ln = raw_ln.strip()
+            if not ln:
+                if para_lines:
+                    break
+                continue
+            if ln.startswith(("#", ">", "|", "<!--", "---", "***", "```")):
+                if para_lines:
+                    break
+                continue
+            if re.match(r"^(?:[-*]|\d+\.)\s+", ln):
+                if para_lines:
+                    break
+                continue
+            stripped_for_meta = ln.lstrip("*` ").strip()
+            if SPEC_META_PREFIX_RE.match(stripped_for_meta):
+                if para_lines:
+                    break
+                continue
+            para_lines.append(ln)
+        if para_lines:
+            return _clip_abstract(" ".join(para_lines))
+
+    return _clip_abstract(fallback) if fallback else f"Automated engineering documentation for **{project_root.name}**."
+
+
+def _merge_storyboard_featured_flags(
+    steps: list[dict[str, Any]],
+    sb_path: Path,
+) -> list[dict[str, Any]]:
+    if not steps:
+        return []
+    merged = [dict(st) for st in steps]
+    if not sb_path.exists():
+        return merged
+
+    try:
+        spec = json.loads(sb_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return merged
+
+    sb_flags: dict[int, Any] = {}
+    idx = 0
+    for flow in (spec.get("flows") or []):
+        for step_spec in (flow.get("steps") or []):
+            idx += 1
+            if "featured_in_readme" in step_spec:
+                sb_flags[idx] = step_spec["featured_in_readme"]
+
+    for item in merged:
+        step_num = int(item.get("step", 0))
+        if step_num in sb_flags:
+            item["featured_in_readme"] = sb_flags[step_num]
+    return merged
+
+
+def _select_readme_visuals(
+    steps: list[dict[str, Any]],
+    project_root: Path,
+) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+    valid_steps: list[dict[str, Any]] = []
+    for st in steps:
+        raw_rel = str(st.get("sketch_image", "")).strip()
+        if not raw_rel:
+            continue
+        candidate = (project_root / raw_rel).resolve()
+        if not _is_within_root(candidate, project_root):
+            continue
+        if not candidate.exists() or not candidate.is_file():
+            continue
+        entry = dict(st)
+        entry["_rel_posix"] = candidate.relative_to(project_root).as_posix()
+        valid_steps.append(entry)
+
+    if not valid_steps:
+        return None, []
+
+    def _is_hero(val: Any) -> bool:
+        return isinstance(val, str) and val.strip().lower() == "hero"
+
+    def _is_truthy_highlight(val: Any) -> bool:
+        if val is True:
+            return True
+        return isinstance(val, str) and val.strip().lower() in ("highlight", "true", "yes")
+
+    hero = next((s for s in valid_steps if _is_hero(s.get("featured_in_readme"))), None)
+    if hero is None:
+        hero = next((s for s in valid_steps if _is_truthy_highlight(s.get("featured_in_readme"))), None)
+    if hero is None:
+        hero = valid_steps[0]
+
+    hero_step_num = hero.get("step")
+    highlights: list[dict[str, Any]] = []
+    for st in valid_steps:
+        if st.get("step") == hero_step_num:
+            continue
+        flag = st.get("featured_in_readme")
+        if _is_hero(flag) or _is_truthy_highlight(flag):
+            highlights.append(st)
+        if len(highlights) == 2:
+            break
+
+    return hero, highlights
+
+
+def _is_safe_static_svg(svg_path: Path, project_root: Path) -> bool:
+    if not svg_path.exists() or not svg_path.is_file() or not _is_within_root(svg_path, project_root):
+        return False
+    svg_text = svg_path.read_text(encoding="utf-8", errors="ignore")
+    return not re.search(r"<script\b", svg_text, re.IGNORECASE)
+
+
+def _render_readme_abstract_block(
+    project_root: Path,
+    steps: list[dict[str, Any]],
+    abstract_text: str,
+    include_diagram: bool = True,
+) -> tuple[str, dict[str, Any] | None, list[dict[str, Any]]]:
+    hero, highlights = _select_readme_visuals(steps, project_root)
+    docs_dir = project_root / "docs"
+
+    lines: list[str] = [README_ABSTRACT_START]
+    if hero is not None:
+        lines.append(f"![{_safe_alt(hero.get('caption', 'System Hero Blueprint'))}](./{hero['_rel_posix']})")
+        lines.append("")
+
+    link_parts: list[str] = []
+    if (docs_dir / "USER_MANUAL.md").exists():
+        link_parts.append("[Read the Full Illustrated Manual (Markdown)](./docs/USER_MANUAL.md)")
+    if (docs_dir / "USER_MANUAL.pdf").exists():
+        link_parts.append("[Download Blueprint PDF](./docs/USER_MANUAL.pdf)")
+
+    if abstract_text:
+        lines.append(f"> {abstract_text}")
+    if link_parts:
+        prefix = "> " if abstract_text else ""
+        lines.append(prefix + " · ".join(link_parts))
+
+    diag_svg = docs_dir / "diagrams" / "architecture.svg"
+    if include_diagram and _is_safe_static_svg(diag_svg, project_root):
+        lines.extend(
+            [
+                "",
+                "### System Architecture",
+                f"![{_safe_alt(project_root.name)} System Connector Map](./docs/diagrams/architecture.svg)",
+            ]
+        )
+
+    if len(highlights) == 2:
+        h1, h2 = highlights
+        t1 = _safe_cell(str(h1.get("flow") or h1.get("caption") or "Workflow 1"))
+        t2 = _safe_cell(str(h2.get("flow") or h2.get("caption") or "Workflow 2"))
+        if t1 == t2:
+            t1 = f"{t1} (Step {int(h1.get('step', 1)):02d})"
+            t2 = f"{t2} (Step {int(h2.get('step', 2)):02d})"
+        c1 = _safe_cell(str(h1.get("caption", "")))
+        c2 = _safe_cell(str(h2.get("caption", "")))
+        lines.extend(
+            [
+                "",
+                "### Key Workflows",
+                f"| ① {t1} | ② {t2} |",
+                "| :---: | :---: |",
+                f"| ![{_safe_alt(c1)}](./{h1['_rel_posix']}) | ![{_safe_alt(c2)}](./{h2['_rel_posix']}) |",
+                f"| *{c1}* | *{c2}* |",
+            ]
+        )
+    elif len(highlights) == 1:
+        h1 = highlights[0]
+        c1 = str(h1.get("caption", "")).strip()
+        lines.extend(
+            [
+                "",
+                "### Key Workflow",
+                f"![{_safe_alt(c1)}](./{h1['_rel_posix']})",
+            ]
+        )
+        if c1:
+            lines.append(f"*{_safe_cell(c1)}*")
+
+    lines.append(README_ABSTRACT_END)
+    return "\n".join(lines), hero, highlights
+
+
+def _insert_below_readme_preamble(existing_text: str, fenced_block: str) -> str:
+    lines = existing_text.splitlines()
+    h1_idx = next((idx for idx, ln in enumerate(lines) if re.match(r"^#\s+.+", ln.strip())), None)
+    if h1_idx is None:
+        return fenced_block + "\n\n" + existing_text.lstrip()
+
+    insert_at = h1_idx + 1
+    while insert_at < len(lines):
+        cur = lines[insert_at].strip()
+        if not cur or cur.startswith("**Version:**") or cur.startswith("[!["):
+            insert_at += 1
+            continue
+        break
+
+    before = "\n".join(lines[:insert_at]).rstrip()
+    after = "\n".join(lines[insert_at:]).lstrip("\r\n")
+    if after:
+        return f"{before}\n\n{fenced_block}\n\n{after}\n"
+    return f"{before}\n\n{fenced_block}\n"
+
+
+def sync_readme_abstract(
+    project_root: Path,
+    steps: list[dict[str, Any]],
+    abstract_text: str = "",
+    include_diagram: bool = True,
+) -> dict[str, Any]:
+    """Non-destructively inject or refresh the ROBERTA:ABSTRACT block inside README.md."""
+    project_root = Path(project_root).resolve()
+    readme_path = project_root / "README.md"
+    fenced_block, hero, highlights = _render_readme_abstract_block(
+        project_root=project_root,
+        steps=steps,
+        abstract_text=abstract_text,
+        include_diagram=include_diagram,
+    )
+
+    if not readme_path.exists():
+        version = parse_current_version(project_root)
+        starter = (
+            f"# {project_root.name}\n\n"
+            f"**Version:** `v{version}`\n\n"
+            f"{fenced_block}\n\n"
+            f"## Changelog\n"
+        )
+        readme_path.write_text(starter, encoding="utf-8")
+        return {
+            "updated": True,
+            "path": str(readme_path),
+            "warning": "",
+            "hero_step": hero.get("step") if hero else None,
+            "highlight_count": len(highlights),
+        }
+
+    text = readme_path.read_text(encoding="utf-8")
+    start_idx = text.find(README_ABSTRACT_START)
+    end_idx = text.find(README_ABSTRACT_END)
+
+    if (start_idx != -1) != (end_idx != -1):
+        return {
+            "updated": False,
+            "path": str(readme_path),
+            "warning": "Unpaired ROBERTA:ABSTRACT marker in README.md; skipping abstract update.",
+            "hero_step": hero.get("step") if hero else None,
+            "highlight_count": len(highlights),
+        }
+
+    if start_idx != -1 and end_idx != -1:
+        if end_idx < start_idx:
+            return {
+                "updated": False,
+                "path": str(readme_path),
+                "warning": "Reversed ROBERTA:ABSTRACT markers in README.md; skipping abstract update.",
+                "hero_step": hero.get("step") if hero else None,
+                "highlight_count": len(highlights),
+            }
+        updated_text = text[:start_idx] + fenced_block + text[end_idx + len(README_ABSTRACT_END) :]
+    else:
+        updated_text = _insert_below_readme_preamble(text, fenced_block)
+
+    readme_path.write_text(updated_text, encoding="utf-8")
+    return {
+        "updated": True,
+        "path": str(readme_path),
+        "warning": "",
+        "hero_step": hero.get("step") if hero else None,
+        "highlight_count": len(highlights),
+    }
+
+
 def sync_manual(
     project_root: Path,
     theme: str = "blueprint",
     export_pdf: bool = False,
     run_capture: bool = True,
     base_url: str | None = None,
+    sync_readme: bool = True,
 ) -> dict[str, Any]:
-    """Run the full manual sync pipeline: AST diagram -> storyboard capture -> USER_MANUAL.md -> HTML/PDF."""
+    """Run the full manual sync pipeline: AST diagram -> storyboard capture -> USER_MANUAL -> README Abstract."""
     project_root = Path(project_root).resolve()
     docs_dir = project_root / "docs"
     docs_dir.mkdir(parents=True, exist_ok=True)
@@ -476,21 +800,19 @@ def sync_manual(
             except (json.JSONDecodeError, OSError):
                 pass
 
+    # Merge any updated featured_in_readme flags from manual-storyboard.json onto steps
+    steps = _merge_storyboard_featured_flags(capture_summary.get("steps") or [], sb_path)
+
     # 3. Synthesize or refresh docs/USER_MANUAL.md
     version = parse_current_version(project_root)
     tier = get_project_tier(project_root, default=2)
     today = date.today().isoformat()
 
-    overview = f"Automated living technical manual for **{project_root.name}**."
-    spec_file = project_root / ".se-context" / "SPEC.md"
-    if spec_file.exists():
-        spec_lines = [
-            ln.strip()
-            for ln in spec_file.read_text(encoding="utf-8", errors="ignore").splitlines()
-            if ln.strip() and not ln.startswith(("#", ">", "-", "<"))
-        ]
-        if spec_lines:
-            overview = spec_lines[0]
+    overview = _extract_project_abstract(
+        project_root=project_root,
+        sb_path=sb_path,
+        fallback=f"Automated living technical manual for **{project_root.name}**.",
+    )
 
     lines = [
         f"# {project_root.name} — User Manual",
@@ -516,7 +838,6 @@ def sync_manual(
         )
 
     lines.append("## 3. Illustrated User Flows")
-    steps = capture_summary.get("steps") or []
     if steps:
         lines.append("")
         current_flow = None
@@ -580,6 +901,22 @@ def sync_manual(
         theme=theme,
     )
 
+    # 5. Non-destructively sync GitHub README Abstract (after PDF exists so PDF link is verified)
+    readme_res: dict[str, Any] = {
+        "updated": False,
+        "path": str(project_root / "README.md"),
+        "warning": "",
+        "hero_step": None,
+        "highlight_count": 0,
+    }
+    if sync_readme:
+        readme_res = sync_readme_abstract(
+            project_root=project_root,
+            steps=steps,
+            abstract_text=overview,
+            include_diagram=diagram_ok,
+        )
+
     return {
         "manual_md": str(manual_md),
         "output_html": exp["output_html"],
@@ -590,4 +927,9 @@ def sync_manual(
         "capture_executed": capture_summary["executed"],
         "capture_steps": len(steps),
         "capture_skipped_reason": capture_summary.get("skipped_reason", ""),
+        "readme_updated": readme_res["updated"],
+        "readme_path": readme_res["path"],
+        "readme_warning": readme_res["warning"],
+        "abstract_hero_step": readme_res["hero_step"],
+        "abstract_highlight_count": readme_res["highlight_count"],
     }

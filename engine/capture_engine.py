@@ -409,12 +409,13 @@ def run_storyboard(
                             if BLOCKED_CLI_RE.search(target):
                                 raise ValueError(f"Blocked destructive cli_run command: {target}")
                             cmd_parts = _split_command(target)
+                            cli_timeout = max(5, int(step.get("timeout", 60)))
                             proc = subprocess.run(
                                 cmd_parts,
                                 cwd=str(project_root),
                                 capture_output=True,
                                 text=True,
-                                timeout=20,
+                                timeout=cli_timeout,
                                 shell=False,
                                 check=False,
                             )
@@ -507,18 +508,19 @@ def run_storyboard(
                             callouts=callouts,
                         )
 
-                        captured_steps.append(
-                            {
-                                "step": step_counter,
-                                "flow": flow_name,
-                                "action": action,
-                                "caption": caption,
-                                "viewport": f"{w}x{h}" if action != "cli_run" else "terminal",
-                                "raw_image": raw_png.relative_to(project_root).as_posix(),
-                                "sketch_image": sketch_png.relative_to(project_root).as_posix(),
-                                "callouts": callouts,
-                            }
-                        )
+                        step_record: dict[str, Any] = {
+                            "step": step_counter,
+                            "flow": flow_name,
+                            "action": action,
+                            "caption": caption,
+                            "viewport": f"{w}x{h}" if action != "cli_run" else "terminal",
+                            "raw_image": raw_png.relative_to(project_root).as_posix(),
+                            "sketch_image": sketch_png.relative_to(project_root).as_posix(),
+                            "callouts": callouts,
+                        }
+                        if "featured_in_readme" in step:
+                            step_record["featured_in_readme"] = step["featured_in_readme"]
+                        captured_steps.append(step_record)
                 finally:
                     if context is not None:
                         context.close()

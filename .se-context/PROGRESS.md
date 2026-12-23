@@ -1,9 +1,11 @@
 # Roberta — Progress & Technical Debt (`PROGRESS.md`)
 
-> **Last Updated:** 2026-12-22
+> **Last Updated:** 2026-12-23
 > **Managed by:** Roberta SE Toolkit
 
 ## Completed
+- [x] (2026-12-23) Released v0.7.0: Part P: readable Blueprint Duotone renderer (zero glyph erosion, median polarity, midtone lift), seeded anti-aliased doodle loops, and curved ink arrows (v0.7.0).
+- [x] (2026-12-23) Released v0.6.0: Part O: GitHub README Abstract (ROBERTA:ABSTRACT fenced hybrid layout) vs. Full Book (docs/USER_MANUAL.*), featured_in_readme tags, and 3 edge-case safety guards.
 - [x] (2026-12-22) Part N complete (v0.5.0): rule_sync.py (AGENTS.md/.windsurfrules/CODEX.md with WinError 1314 symlink fallback), storyboard route watcher, se-manual + AGENTS.md updates, dogfooded manual --sync --pdf, and 16/16 verification checks passing.
 - [x] (2026-12-22) Released v0.5.0: Parts L-N (v0.5.0): Playwright storyboard capture_engine (mock_routes, DOM boxes, cli_run), Rough.js dual-theme manual_builder (manual --sync --pdf), and cross-agent sync-rules with Windows symlink fallback.
 - [x] (2026-12-22) Part M complete: blueprint-manual.html.tpl (Rough.js inline borders, CAD Title Block, SHEET footers, blueprint/paper themes), manual_builder.py + manual_exporter facade, manual --sync CLI, 15/15 checks passing.

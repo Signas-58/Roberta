@@ -1,5 +1,6 @@
 {
   "project": "{{PROJECT_NAME}}",
+  "abstract": "",
   "base_url": "http://127.0.0.1:3000",
   "start_command": "",
   "mock_routes": [
@@ -19,7 +20,8 @@
           "action": "goto",
           "target": "/",
           "caption": "Open the primary workspace view",
-          "highlight": "main"
+          "highlight": "main",
+          "featured_in_readme": "hero"
         }
       ]
     }

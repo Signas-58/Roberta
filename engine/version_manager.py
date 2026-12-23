@@ -16,6 +16,8 @@ README_VERSION_LINE_RE = re.compile(
     r"^(\*\*Version:\*\*\s*`?v?)(\d+\.\d+\.\d+)(`?.*)$",
     re.MULTILINE,
 )
+README_ABSTRACT_START = "<!-- ROBERTA:ABSTRACT:START -->"
+README_ABSTRACT_END = "<!-- ROBERTA:ABSTRACT:END -->"
 
 # Files that do not require a README/version bump on their own
 NON_CODE_PREFIXES = (".se-context/", "docs/", "assets/", ".vscode/", ".idea/")
@@ -100,10 +102,14 @@ def check_readme_sync(project_root: Path, include_unpushed: bool = True) -> dict
     readme = project_root / "README.md"
     readme_exists = readme.exists()
     readme_has_semver = False
+    readme_has_abstract = False
 
     if readme_exists:
         readme_text = readme.read_text(encoding="utf-8", errors="ignore")
         readme_has_semver = bool(README_VERSION_LINE_RE.search(readme_text))
+        s_idx = readme_text.find(README_ABSTRACT_START)
+        e_idx = readme_text.find(README_ABSTRACT_END)
+        readme_has_abstract = s_idx != -1 and e_idx != -1 and s_idx < e_idx
 
     current_version = parse_current_version(project_root)
 
@@ -113,7 +119,11 @@ def check_readme_sync(project_root: Path, include_unpushed: bool = True) -> dict
             "current_version": current_version,
             "readme_exists": readme_exists,
             "readme_has_semver": readme_has_semver,
+            "readme_has_abstract": readme_has_abstract,
+            "abstract_needs_sync": False,
             "needs_update": False,
+            "storyboard_needs_sync": False,
+            "added_route_files": [],
             "suggested_bump": "patch",
             "changed_code_files": [],
             "readme_touched": False,
@@ -165,7 +175,21 @@ def check_readme_sync(project_root: Path, include_unpushed: bool = True) -> dict
         )
     ]
     storyboard_exists = (project_root / ".se-context" / "manual-storyboard.json").exists()
+    manual_exists = (project_root / "docs" / "USER_MANUAL.md").exists()
     storyboard_needs_sync = bool(storyboard_exists and route_added and not storyboard_touched)
+    manual_doc_touched = any(
+        f in changed_files
+        and (
+            f == ".se-context/manual-storyboard.json"
+            or f == "docs/USER_MANUAL.md"
+            or f.startswith("docs/manual-assets/")
+        )
+        for f in changed_files
+    )
+    abstract_needs_sync = bool(
+        storyboard_exists
+        and ((manual_exists and not readme_has_abstract) or (manual_doc_touched and not readme_touched))
+    )
 
     suggested_bump = "minor" if added_code else "patch"
 
@@ -183,6 +207,8 @@ def check_readme_sync(project_root: Path, include_unpushed: bool = True) -> dict
         "current_version": current_version,
         "readme_exists": readme_exists,
         "readme_has_semver": readme_has_semver,
+        "readme_has_abstract": readme_has_abstract,
+        "abstract_needs_sync": abstract_needs_sync,
         "needs_update": needs_update,
         "storyboard_needs_sync": storyboard_needs_sync,
         "added_route_files": route_added,

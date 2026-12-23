@@ -1,10 +1,10 @@
 # Roberta — User Manual
 
-> **Version:** `v0.5.0` | **Tier:** `Tier 2` | **Synced:** 2026-12-22  
+> **Version:** `v0.7.0` | **Tier:** `Tier 2` | **Synced:** 2026-12-23  
 > **Visual Standard:** Roberta Sketchy Blueprint Engine
 
 ## 1. System Overview
-Roberta is a global Software Engineering (SE) Companion and Antigravity Plugin that replaces ad-hoc "vibe coding" with spec-driven, modular software engineering. She learns coding and UI/UX design DNA across projects, enforces Part A → Part N implementation plan approval gates, tracks living `.se-context/` documentation, audits architecture drift, and generates Blueprint Scribble-Sketch UI wireframes and Rough.js/Excalidraw system connector diagrams.
+Global Software Engineering Companion, 6-pillar production readiness auditor, cross-agent rule syncer, and Rough.js Blueprint Scribble-Sketch manual engine for Google Antigravity.
 
 ## 2. System Architecture Map
 

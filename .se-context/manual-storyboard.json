@@ -1,5 +1,6 @@
 {
   "project": "Roberta",
+  "abstract": "Global Software Engineering Companion, 6-pillar production readiness auditor, cross-agent rule syncer, and Rough.js Blueprint Scribble-Sketch manual engine for Google Antigravity.",
   "base_url": "http://127.0.0.1:3000",
   "start_command": "",
   "mock_routes": [],
@@ -12,19 +13,22 @@
           "action": "cli_run",
           "target": "\"C:\\Workspace\\Roberta\\.venv\\Scripts\\python.exe\" \"C:\\Workspace\\Roberta\\bin\\roberta_cli.py\" --help",
           "caption": "Inspect Roberta unified CLI commands",
-          "highlight_label": "UNIFIED SE CLI"
+          "highlight_label": "UNIFIED SE CLI",
+          "featured_in_readme": "hero"
         },
         {
           "action": "cli_run",
           "target": "\"C:\\Workspace\\Roberta\\.venv\\Scripts\\python.exe\" \"C:\\Workspace\\Roberta\\bin\\roberta_cli.py\" audit --path . --prod",
           "caption": "Run Roberta 6-pillar Production & AI Readiness Audit",
-          "highlight_label": "100/100 AUDIT PASS"
+          "highlight_label": "100/100 AUDIT PASS",
+          "featured_in_readme": "highlight"
         },
         {
           "action": "cli_run",
           "target": "\"C:\\Workspace\\Roberta\\.venv\\Scripts\\python.exe\" \"C:\\Workspace\\Roberta\\bin\\roberta_cli.py\" release --check --path .",
           "caption": "Verify Semantic Version & README sync status",
-          "highlight_label": "SEMVER SYNC CHECK"
+          "highlight_label": "SEMVER SYNC CHECK",
+          "featured_in_readme": "highlight"
         }
       ]
     }

@@ -309,6 +309,7 @@ def cmd_manual(args: argparse.Namespace) -> int:
         export_pdf=args.pdf,
         run_capture=not args.skip_capture,
         base_url=args.base_url or None,
+        sync_readme=not args.no_readme,
     )
     if args.json:
         print(json.dumps(res, indent=2))
@@ -321,6 +322,11 @@ def cmd_manual(args: argparse.Namespace) -> int:
         print(f"  ! Capture skipped: {res['capture_skipped_reason']}")
     else:
         print(f"  + Storyboard steps embedded: {res['capture_steps']}")
+    if res.get("readme_warning"):
+        print(f"  ! README Warning: {res['readme_warning']}")
+    elif res.get("readme_updated"):
+        hero_lbl = f"step-{res['abstract_hero_step']:02d}" if res.get("abstract_hero_step") else "none"
+        print(f"  + README Abstract: {res['readme_path']} (hero={hero_lbl}, highlights={res['abstract_highlight_count']})")
     return 0
 
 
@@ -504,6 +510,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_man.add_argument("--theme", choices=["blueprint", "paper"], default="blueprint", help="Visual manual theme")
     p_man.add_argument("--pdf", action="store_true", help="Also compile vector PDF")
     p_man.add_argument("--skip-capture", action="store_true", help="Skip live storyboard execution")
+    p_man.add_argument("--no-readme", action="store_true", help="Do not inject/update ROBERTA:ABSTRACT block in README.md")
     p_man.add_argument("--base-url", default="", help="Override storyboard base_url")
     p_man.add_argument("--json", action="store_true", help="Output machine-readable JSON")
     p_man.set_defaults(func=cmd_manual)

@@ -72,6 +72,8 @@ def handle_pre_tool_use(payload: dict) -> dict:
     sb_note = ""
     if status.get("storyboard_needs_sync"):
         sb_note = " New UI/API/CLI files were added without refreshing `.se-context/manual-storyboard.json` — consider running `manual --sync` too."
+    elif status.get("abstract_needs_sync"):
+        sb_note = " Storyboard or manual docs exist without synced `README.md` Abstract markers — run `manual --sync`."
     return {
         "decision": "deny",
         "reason": (
@@ -96,7 +98,11 @@ def handle_stop(payload: dict) -> dict:
 
     # On Stop, only inspect uncommitted working-tree changes made during this session
     status = check_readme_sync(Path(cwd), include_unpushed=False)
-    if not status["needs_update"] and not status.get("storyboard_needs_sync"):
+    if (
+        not status["needs_update"]
+        and not status.get("storyboard_needs_sync")
+        and not status.get("abstract_needs_sync")
+    ):
         return {}
 
     bump = status["suggested_bump"]
@@ -111,7 +117,12 @@ def handle_stop(payload: dict) -> dict:
         routes_preview = ", ".join(status.get("added_route_files", [])[:3])
         notes.append(
             f"New UI/API/CLI files ({routes_preview}) added — update `.se-context/manual-storyboard.json` "
-            f"and run `roberta_cli.py manual --sync --pdf` if user-facing flows changed."
+            f"and run `roberta_cli.py manual --sync --pdf` so both `README.md` Abstract and `docs/USER_MANUAL.*` stay current."
+        )
+    elif status.get("abstract_needs_sync"):
+        notes.append(
+            "Manual or storyboard assets changed without syncing the fenced `<!-- ROBERTA:ABSTRACT:START/END -->` "
+            "block in `README.md` — run `roberta_cli.py manual --sync --pdf`."
         )
     return {
         "decision": "continue",

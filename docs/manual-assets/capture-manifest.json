@@ -1,6 +1,6 @@
 {
   "project": "Roberta",
-  "generated_on": "2026-12-22",
+  "generated_on": "2026-12-23",
   "total_steps": 3,
   "steps": [
     {
@@ -21,7 +21,8 @@
           "h": 0.84,
           "units": "norm"
         }
-      ]
+      ],
+      "featured_in_readme": "hero"
     },
     {
       "step": 2,
@@ -41,7 +42,8 @@
           "h": 0.84,
           "units": "norm"
         }
-      ]
+      ],
+      "featured_in_readme": "highlight"
     },
     {
       "step": 3,
@@ -61,7 +63,8 @@
           "h": 0.84,
           "units": "norm"
         }
-      ]
+      ],
+      "featured_in_readme": "highlight"
     }
   ]
 }

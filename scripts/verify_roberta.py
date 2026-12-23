@@ -10,7 +10,8 @@ import sys
 import tempfile
 import threading
 
-from PIL import Image, ImageDraw
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,7 +34,7 @@ def run_cli(*args: str, expect_ok: bool = True) -> subprocess.CompletedProcess[s
 
 
 def main() -> int:
-    print("Running Roberta End-to-End Verification Suite (16 checks)...")
+    print("Running Roberta End-to-End Verification Suite (18 checks)...")
 
     with tempfile.TemporaryDirectory(prefix="roberta_verify_") as tmp:
         ws = Path(tmp) / "sample_app"
@@ -482,7 +483,7 @@ def main() -> int:
         )
         assert "theme-blueprint" in Path(man_bp["output_html"]).read_text(encoding="utf-8")
         assert man_bp["pdf_generated"] and Path(man_bp["output_pdf"]).read_bytes().startswith(b"%PDF-")
-        print("  [15/16] PASS — manual --sync compiled Rough.js blueprint/paper HTML & vector PDF")
+        print("  [15/18] PASS — manual --sync compiled Rough.js blueprint/paper HTML & vector PDF")
 
         # 16. Cross-Agent sync-rules (WinError 1314 symlink fallback + --check) & Storyboard Watcher
         sr_ws = Path(tmp) / "sync_repo"
@@ -519,9 +520,243 @@ def main() -> int:
         sb_stop = subprocess.run([PYTHON, str(hook_script)], input=sb_stop_payload, capture_output=True, text=True, check=True)
         sb_stop_out = json.loads(sb_stop.stdout)
         assert sb_stop_out.get("decision") == "continue" and "manual-storyboard.json" in sb_stop_out.get("reason", "")
-        print("  [16/16] PASS — cross-agent sync-rules & storyboard route watcher verified")
+        print("  [16/18] PASS — cross-agent sync-rules & storyboard route watcher verified")
 
-    print("\nALL 16 ROBERTA VERIFICATION CHECKS PASSED!")
+        # 17. Abstract vs. Full Book (README fenced block, hero/highlight modes & 3 edge guards)
+        abs_ws = Path(tmp) / "abstract_repo"
+        (abs_ws / "src").mkdir(parents=True)
+        (abs_ws / "src" / "main.py").write_text("def run():\n    return True\n", encoding="utf-8")
+        (abs_ws / ".se-context").mkdir(parents=True)
+        (abs_ws / ".se-context" / "SPEC.md").write_text(
+            "# AbstractRepo — SPEC\n\n"
+            "> **Project Tier:** Tier 2 (Full-Stack App)\n"
+            "> **Status:** Active\n\n"
+            "Metadata Header: ignored.\n"
+            "Real system summary sentence one. Real system summary sentence two. Extra third sentence.\n",
+            encoding="utf-8",
+        )
+        raw_step_dir = abs_ws / "docs" / "manual-assets" / "raw"
+        raw_step_dir.mkdir(parents=True)
+        stub_steps = []
+        for idx_s, (flw, cap) in enumerate(
+            [
+                ("Boot Flow", "Launch primary screen"),
+                ("Flow | Pipe", "Run | piped inspection"),
+                ("Admin Flow", "Open admin telemetry panel"),
+                ("Mobile Flow", "Inspect compact mobile card"),
+            ],
+            start=1,
+        ):
+            rel_sk = f"docs/manual-assets/step-{idx_s:02d}.png"
+            im.save(abs_ws / rel_sk)
+            stub_steps.append(
+                {
+                    "step": idx_s,
+                    "flow": flw,
+                    "action": "goto",
+                    "caption": cap,
+                    "viewport": "1440x900",
+                    "raw_image": f"docs/manual-assets/raw/step-{idx_s:02d}.png",
+                    "sketch_image": rel_sk,
+                    "callouts": [],
+                }
+            )
+        (abs_ws / "docs" / "manual-assets" / "capture-manifest.json").write_text(
+            json.dumps({"project": "abstract_repo", "steps": stub_steps}, indent=2),
+            encoding="utf-8",
+        )
+        sb_file = abs_ws / ".se-context" / "manual-storyboard.json"
+        sb_file.write_text(
+            json.dumps(
+                {
+                    "project": "abstract_repo",
+                    "flows": [
+                        {
+                            "name": s["flow"],
+                            "steps": [{"action": "goto", "target": "/", "caption": s["caption"]}],
+                        }
+                        for s in stub_steps
+                    ],
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        custom_readme = (
+            "# AbstractRepo\n\n"
+            "**Version:** `v0.1.0`\n\n"
+            "[![Status](https://img.shields.io/badge/status-ok-green)]()\n\n"
+            "## Custom Overview\n"
+            "Keep this user text intact.\n\n"
+            "## Custom Footer\n"
+            "Bottom section must survive.\n"
+        )
+        (abs_ws / "README.md").write_text(custom_readme, encoding="utf-8")
+
+        # 17a: Default fallback (0 highlights -> no Key Workflows table, Step 1 Hero, SPEC metadata skipped)
+        r0 = json.loads(run_cli("manual", "--sync", "--path", str(abs_ws), "--skip-capture", "--json").stdout)
+        rd0 = (abs_ws / "README.md").read_text(encoding="utf-8")
+        assert r0["readme_updated"] and r0["abstract_hero_step"] == 1 and r0["abstract_highlight_count"] == 0
+        assert "./docs/manual-assets/step-01.png" in rd0
+        assert "./docs/USER_MANUAL.md" in rd0 and "USER_MANUAL.pdf" not in rd0
+        assert "### Key Workflow" not in rd0
+        assert "Project Tier:" not in rd0 and "Real system summary sentence one." in rd0
+        assert "## Custom Overview" in rd0 and "Bottom section must survive." in rd0
+
+        # 17b: 1 secondary highlight + storyboard abstract override + PDF link (no empty 2-column table)
+        sb_data = json.loads(sb_file.read_text(encoding="utf-8"))
+        sb_data["abstract"] = "Custom abstract override from storyboard JSON."
+        sb_data["flows"][1]["steps"][0]["featured_in_readme"] = True
+        sb_file.write_text(json.dumps(sb_data, indent=2), encoding="utf-8")
+        r1 = json.loads(run_cli("manual", "--sync", "--path", str(abs_ws), "--pdf", "--skip-capture", "--json").stdout)
+        rd1 = (abs_ws / "README.md").read_text(encoding="utf-8")
+        assert r1["abstract_hero_step"] == 2 or r1["abstract_hero_step"] == 1
+        # Promote Step 3 as explicit "hero" and Steps 2 & 4 as highlights -> triggers 2-column table
+        sb_data["flows"][2]["steps"][0]["featured_in_readme"] = "hero"
+        sb_data["flows"][3]["steps"][0]["featured_in_readme"] = "highlight"
+        sb_file.write_text(json.dumps(sb_data, indent=2), encoding="utf-8")
+        r2 = json.loads(run_cli("manual", "--sync", "--path", str(abs_ws), "--pdf", "--skip-capture", "--json").stdout)
+        rd2 = (abs_ws / "README.md").read_text(encoding="utf-8")
+        assert r2["abstract_hero_step"] == 3 and r2["abstract_highlight_count"] == 2
+        assert "./docs/manual-assets/step-03.png" in rd2
+        assert "Custom abstract override from storyboard JSON." in rd2
+        assert "[Download Blueprint PDF](./docs/USER_MANUAL.pdf)" in rd2
+        assert "![abstract_repo System Connector Map](./docs/diagrams/architecture.svg)" in rd2
+        assert "Flow \\| Pipe" in rd2 and "Run \\| piped inspection" in rd2
+
+        # Verify 1-highlight single block layout cleanly (untag Step 4 & remove Hero on Step 3, keep Step 1 as auto-hero, Step 2 as single highlight)
+        del sb_data["flows"][2]["steps"][0]["featured_in_readme"]
+        del sb_data["flows"][3]["steps"][0]["featured_in_readme"]
+        sb_data["flows"][0]["steps"][0]["featured_in_readme"] = "hero"
+        sb_file.write_text(json.dumps(sb_data, indent=2), encoding="utf-8")
+        r_single = json.loads(run_cli("manual", "--sync", "--path", str(abs_ws), "--skip-capture", "--json").stdout)
+        rd_single = (abs_ws / "README.md").read_text(encoding="utf-8")
+        assert r_single["abstract_hero_step"] == 1 and r_single["abstract_highlight_count"] == 1
+        assert "### Key Workflow\n" in rd_single and "| ①" not in rd_single
+
+        # Restore 2-column state for remaining checks
+        sb_data["flows"][2]["steps"][0]["featured_in_readme"] = "highlight"
+        sb_file.write_text(json.dumps(sb_data, indent=2), encoding="utf-8")
+        run_cli("manual", "--sync", "--path", str(abs_ws), "--skip-capture")
+
+        # 17c: --no-readme leaves README.md untouched, and release preserves abstract fence
+        before_no_readme = (abs_ws / "README.md").read_text(encoding="utf-8")
+        r_nr = json.loads(run_cli("manual", "--sync", "--path", str(abs_ws), "--skip-capture", "--no-readme", "--json").stdout)
+        assert not r_nr["readme_updated"]
+        assert (abs_ws / "README.md").read_text(encoding="utf-8") == before_no_readme
+
+        run_cli("release", "--path", str(abs_ws), "--bump", "patch", "--summary", "Test abstract preservation")
+        rd_rel = (abs_ws / "README.md").read_text(encoding="utf-8")
+        assert "**Version:** `v0.1.1`" in rd_rel
+        assert "<!-- ROBERTA:ABSTRACT:START -->" in rd_rel and "<!-- ROBERTA:ABSTRACT:END -->" in rd_rel
+        assert "Bottom section must survive." in rd_rel
+
+        # 17d: Unpaired & Reversed ROBERTA:ABSTRACT markers must abort safely without slicing README.md
+        broken_unpaired = rd_rel.replace("<!-- ROBERTA:ABSTRACT:END -->", "SENTINEL_MUST_SURVIVE")
+        (abs_ws / "README.md").write_text(broken_unpaired, encoding="utf-8")
+        r_unp = json.loads(run_cli("manual", "--sync", "--path", str(abs_ws), "--skip-capture", "--json").stdout)
+        assert not r_unp["readme_updated"] and "Unpaired" in r_unp["readme_warning"]
+        assert "SENTINEL_MUST_SURVIVE" in (abs_ws / "README.md").read_text(encoding="utf-8")
+
+        broken_rev = "<!-- ROBERTA:ABSTRACT:END -->\nBody\n<!-- ROBERTA:ABSTRACT:START -->\n"
+        (abs_ws / "README.md").write_text(broken_rev, encoding="utf-8")
+        r_rev = json.loads(run_cli("manual", "--sync", "--path", str(abs_ws), "--skip-capture", "--json").stdout)
+        assert not r_rev["readme_updated"] and "Reversed" in r_rev["readme_warning"]
+        assert (abs_ws / "README.md").read_text(encoding="utf-8") == broken_rev
+
+        # 17e: check_readme_sync flags abstract_needs_sync when storyboard+manual exist without Abstract fence
+        (abs_ws / "README.md").write_text("# AbstractRepo\n\n**Version:** `v0.1.1`\n", encoding="utf-8")
+        subprocess.run(["git", "init", "-b", "main"], cwd=str(abs_ws), capture_output=True, check=True)
+        subprocess.run(["git", "config", "user.name", "Test"], cwd=str(abs_ws), capture_output=True, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=str(abs_ws), capture_output=True, check=True)
+        subprocess.run(["git", "add", "."], cwd=str(abs_ws), capture_output=True, check=True)
+        subprocess.run(["git", "commit", "-m", "init"], cwd=str(abs_ws), capture_output=True, check=True)
+        rel_chk_abs = json.loads(run_cli("release", "--path", str(abs_ws), "--check", "--json").stdout)
+        assert rel_chk_abs["abstract_needs_sync"] and not rel_chk_abs["readme_has_abstract"]
+        abs_stop = subprocess.run([PYTHON, str(hook_script)], input=json.dumps({
+            "hookEventName": "Stop",
+            "cwd": str(abs_ws),
+            "terminationReason": "NO_TOOL_CALL",
+            "continuationActive": False,
+        }), capture_output=True, text=True, check=True)
+        assert json.loads(abs_stop.stdout).get("decision") == "continue"
+        assert "ROBERTA:ABSTRACT" in json.loads(abs_stop.stdout).get("reason", "")
+
+        print("  [17/18] PASS — README Abstract vs. Full Book split & 3 safety guards verified")
+
+        # 18. Readable Blueprint Duotone Text Contrast, Seeded Doodle Loops & Mixed Polarity
+        t18_dir = Path(tmp) / "readability_check"
+        t18_dir.mkdir(parents=True)
+        try:
+            text_font = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", size=14)
+        except OSError:
+            text_font = ImageFont.load_default()
+
+        dark_ui = Image.new("RGB", (1440, 900), (8, 8, 8))
+        dd = ImageDraw.Draw(dark_ui)
+        dd.rectangle([760, 180, 1180, 520], fill=(241, 245, 249))  # Bright open modal (35% area -> median stays dark)
+        dd.text((220, 260), "SYSTEM TELEMETRY STATUS: ONLINE", fill=(148, 163, 184), font=text_font)
+        dd.text((220, 286), "DEPLOY PIPELINE READY", fill=(248, 250, 252), font=text_font)
+        dd.rectangle([500, 380, 680, 424], fill=(29, 78, 216))
+        dd.text((540, 395), "LAUNCH", fill=(255, 255, 255), font=text_font)
+        dark_in = t18_dir / "dark_ui.png"
+        dark_ui.save(dark_in)
+
+        light_ui = Image.new("RGB", (1440, 900), (248, 250, 252))
+        ld = ImageDraw.Draw(light_ui)
+        ld.text((220, 260), "SECONDARY MUTED LABEL", fill=(100, 116, 139), font=text_font)
+        ld.text((220, 286), "PRIMARY DARK TEXT", fill=(15, 23, 42), font=text_font)
+        ld.rectangle([500, 380, 680, 424], fill=(37, 99, 235))
+        light_in = t18_dir / "light_ui.png"
+        light_ui.save(light_in)
+
+        c18_file = t18_dir / "callouts.json"
+        c18_file.write_text(
+            json.dumps(
+                [
+                    {"label": "LAUNCH CTA", "x": 500, "y": 380, "w": 180, "h": 44, "units": "css"},
+                    {"label": "TOP NAVBAR", "x": 80, "y": 20, "w": 1200, "h": 50, "units": "css"},
+                ]
+            ),
+            encoding="utf-8",
+        )
+        out_d1 = t18_dir / "dark_sketch_1.png"
+        out_d2 = t18_dir / "dark_sketch_2.png"
+        out_l1 = t18_dir / "light_sketch.png"
+        run_cli("sketch", "--input", str(dark_in), "--output", str(out_d1), "--title", "D18", "--callouts", str(c18_file))
+        run_cli("sketch", "--input", str(dark_in), "--output", str(out_d2), "--title", "D18", "--callouts", str(c18_file))
+        run_cli("sketch", "--input", str(light_in), "--output", str(out_l1), "--title", "L18", "--callouts", str(c18_file))
+
+        # Deterministic pixel parity check (no random wobble drift across unchanged captures)
+        assert out_d1.read_bytes() == out_d2.read_bytes(), "Sketch output should be deterministic across identical inputs"
+
+        scale_18 = min(int(1920 * 0.72) / 1440, int(1080 * 0.68) / 900)
+        fx_18 = (1920 - int(1440 * scale_18)) // 2
+        fy_18 = 165
+        for rendered_path, mode_lbl in ((out_d1, "dark"), (out_l1, "light")):
+            arr_rgb = np.array(Image.open(rendered_path).convert("RGB"))
+            assert arr_rgb.shape[:2] == (1080, 1920)
+            tx1, ty1 = fx_18 + int(205 * scale_18), fy_18 + int(250 * scale_18)
+            tx2, ty2 = fx_18 + int(560 * scale_18), fy_18 + int(315 * scale_18)
+            text_patch = arr_rgb[ty1:ty2, tx1:tx2]
+            lum_patch = 0.299 * text_patch[:, :, 0] + 0.587 * text_patch[:, :, 1] + 0.114 * text_patch[:, :, 2]
+            local_contrast = float(np.percentile(lum_patch, 98) - np.percentile(lum_patch, 5))
+            assert local_contrast >= 100.0, f"Low local text contrast on {mode_lbl} UI render: {local_contrast:.1f}"
+
+        # Assert dark backdrop on mixed-polarity modal did NOT invert & cyan doodle ring wraps outside button box
+        arr_dark = np.array(Image.open(out_d1).convert("RGB"))
+        bg_sample_lum = float(np.mean(arr_dark[fy_18 + 30 : fy_18 + 80, fx_18 + 30 : fx_18 + 80]))
+        assert bg_sample_lum < 75.0, f"Mixed-polarity modal flipped dark backdrop light: lum={bg_sample_lum:.1f}"
+        btn_x1 = fx_18 + int(500 * scale_18)
+        btn_y1 = fy_18 + int(380 * scale_18)
+        btn_y2 = fy_18 + int(424 * scale_18)
+        ring_strip = arr_dark[max(0, btn_y1 - 14) : btn_y2 + 14, max(0, btn_x1 - 18) : btn_x1]
+        cyan_ring_pixels = int(np.sum((ring_strip[:, :, 0] < 60) & (ring_strip[:, :, 1] > 180) & (ring_strip[:, :, 2] > 200)))
+        assert cyan_ring_pixels > 0, "Expected padded cyan doodle loop ink outside button bounding box"
+
+        print("  [18/18] PASS — readable Blueprint Duotone contrast, seeded doodles & mixed polarity verified")
+
+    print("\nALL 18 ROBERTA VERIFICATION CHECKS PASSED!")
     return 0
 
 

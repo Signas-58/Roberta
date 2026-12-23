@@ -813,7 +813,7 @@
       "isDeleted": false
     },
     {
-      "id": "ext_cv2",
+      "id": "ext_roughjs",
       "type": "rectangle",
       "x": 918,
       "y": 843,
@@ -836,7 +836,7 @@
       "isDeleted": false
     },
     {
-      "id": "ext_cv2_label",
+      "id": "ext_roughjs_label",
       "type": "text",
       "x": 930,
       "y": 865,
@@ -850,19 +850,19 @@
       "strokeStyle": "solid",
       "roughness": 1,
       "opacity": 100,
-      "text": "cv2\nExternal Lib",
+      "text": "roughjs\nExternal Pkg",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "ext_cv2",
+      "containerId": "ext_roughjs",
       "seed": 1068,
       "version": 1,
       "versionNonce": 1069,
       "isDeleted": false
     },
     {
-      "id": "ext_roughjs",
+      "id": "ext_cv2",
       "type": "rectangle",
       "x": 1194,
       "y": 843,
@@ -885,7 +885,7 @@
       "isDeleted": false
     },
     {
-      "id": "ext_roughjs_label",
+      "id": "ext_cv2_label",
       "type": "text",
       "x": 1206,
       "y": 865,
@@ -899,12 +899,12 @@
       "strokeStyle": "solid",
       "roughness": 1,
       "opacity": 100,
-      "text": "roughjs\nExternal Pkg",
+      "text": "cv2\nExternal Lib",
       "fontSize": 15,
       "fontFamily": 3,
       "textAlign": "center",
       "verticalAlign": "middle",
-      "containerId": "ext_roughjs",
+      "containerId": "ext_cv2",
       "seed": 1072,
       "version": 1,
       "versionNonce": 1073,
@@ -1555,7 +1555,7 @@
       "type": "arrow",
       "x": 1036,
       "y": 445,
-      "width": 276,
+      "width": 1,
       "height": 392,
       "angle": 0,
       "strokeColor": "#70C4E8",
@@ -1575,11 +1575,11 @@
           196
         ],
         [
-          276,
+          0,
           196
         ],
         [
-          276,
+          0,
           392
         ]
       ],
@@ -2071,7 +2071,7 @@
       "type": "arrow",
       "x": 1312,
       "y": 593,
-      "width": 276,
+      "width": 1,
       "height": 244,
       "angle": 0,
       "strokeColor": "#70C4E8",
@@ -2091,11 +2091,11 @@
           130
         ],
         [
-          -276,
+          0,
           130
         ],
         [
-          -276,
+          0,
           244
         ]
       ],

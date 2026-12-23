@@ -1,6 +1,6 @@
 # Roberta — Architecture (`ARCHITECTURE.md`)
 
-> **Last Updated:** 2026-12-10  
+> **Last Updated:** 2026-12-23  
 > **Managed by:** Roberta SE Toolkit
 
 ## 1. System Overview
@@ -14,7 +14,7 @@ Roberta is structured as a portable **Google Antigravity Plugin** backed by a li
 | **Pattern Learner** | Scans reference repos to extract stack, folder, and UI token DNA | `engine/pattern_learner.py` | Python stdlib |
 | **Grid Generator** | Deterministically generates the `#0B192C` engineering grid canvas | `engine/grid_generator.py` | `pillow`, `numpy` |
 | **Sketch Renderer** | Converts UI screenshots into blueprint ink wireframes | `engine/sketch_renderer.py` | `pillow`, `opencv-python-headless`, `numpy` |
-| **Manual Builder** | Compiles `USER_MANUAL.md` + AST/storyboard visuals into dual-theme (`blueprint`\|`paper`) Rough.js HTML & vector PDF | `engine/manual_builder.py`, `engine/manual_exporter.py`, `templates/blueprint-manual.html.tpl` | Playwright, local `roughjs` |
+| **Manual Builder** | Compiles Full Book (`USER_MANUAL.md`/`.html`/`.pdf`) + fenced `README.md` Abstract (`ROBERTA:ABSTRACT`) with AST/storyboard visuals | `engine/manual_builder.py`, `engine/manual_exporter.py`, `templates/blueprint-manual.html.tpl` | Playwright, local `roughjs` |
 | **Screen Capturer / Storyboard** | Playwright Web flow capture (`mock_routes` + DOM boxes) & redacted CLI terminal captures | `engine/capture_engine.py`, `engine/screen_capturer.py` | `playwright`, `pillow` (+ local Chrome/Edge) |
 | **Diagram Generator** | Extracts AST import/route graph (`ast_graph.py`) and emits `.excalidraw` JSON + Rough.js Blueprint SVGs | `engine/ast_graph.py`, `engine/diagram_generator.js` | Python `ast`, Node.js, `roughjs` |
 | **Drift Auditor** | Detects undocumented routes, dep drift, and secret risks | `engine/drift_auditor.py` | Python stdlib |

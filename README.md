@@ -1,6 +1,6 @@
 # Roberta
 
-**Version:** `v0.5.0`
+**Version:** `v0.7.0`
 
 <p align="center">
   <img src="assets/roberta.png" alt="Roberta" width="420" />
@@ -16,9 +16,21 @@ She replaces ad-hoc "vibe coding" with disciplined, spec-driven software enginee
 - **Blueprint Scribble-Sketch & Autonomous Manual Engine:** Traces Python AST & JS/TS imports/routes into Rough.js `.svg` + editable `.excalidraw` maps, executes `.se-context/manual-storyboard.json` across Playwright Web (`mock_routes` + DOM bounding boxes) and CLI Terminal captures, renders numbered `#0B192C` ink wireframes, and compiles dual-theme (`blueprint` | `paper`) Rough.js `.html` & vector `.pdf` manuals via `manual --sync`.
 - **6-Pillar Production & AI Readiness + Cross-Agent Sync:** Audits tier-filtered (`[T1]`..`[T3]`) security, resilience, DB, testing, infra, AI safety, and supply-chain guardrails, gates destructive commands (`force_ask`), syncs rules across Antigravity/Codex/Windsurf (`sync-rules`), and enforces `README.md` + `MAJOR.MINOR.PATCH` versioning via lifecycle hooks.
 
-## Architecture
+<!-- ROBERTA:ABSTRACT:START -->
+![Inspect Roberta unified CLI commands](./docs/manual-assets/step-01.png)
 
-![Roberta System Connector Map](docs/diagrams/architecture.svg)
+> Global Software Engineering Companion, 6-pillar production readiness auditor, cross-agent rule syncer, and Rough.js Blueprint Scribble-Sketch manual engine for Google Antigravity.
+> [Read the Full Illustrated Manual (Markdown)](./docs/USER_MANUAL.md) · [Download Blueprint PDF](./docs/USER_MANUAL.pdf)
+
+### System Architecture
+![Roberta System Connector Map](./docs/diagrams/architecture.svg)
+
+### Key Workflows
+| ① Roberta CLI & 6-Pillar Production Audit (Step 02) | ② Roberta CLI & 6-Pillar Production Audit (Step 03) |
+| :---: | :---: |
+| ![Run Roberta 6-pillar Production & AI Readiness Audit](./docs/manual-assets/step-02.png) | ![Verify Semantic Version & README sync status](./docs/manual-assets/step-03.png) |
+| *Run Roberta 6-pillar Production & AI Readiness Audit* | *Verify Semantic Version & README sync status* |
+<!-- ROBERTA:ABSTRACT:END -->
 
 ## Quick Start
 
@@ -44,6 +56,10 @@ Read the full **[User Manual](docs/USER_MANUAL.md)** for CLI commands, Antigravi
 
 
 
+
+
+- **v0.7.0** (2026-12-23): Part P: readable Blueprint Duotone renderer (zero glyph erosion, median polarity, midtone lift), seeded anti-aliased doodle loops, and curved ink arrows (v0.7.0).
+- **v0.6.0** (2026-12-23): Part O: GitHub README Abstract (ROBERTA:ABSTRACT fenced hybrid layout) vs. Full Book (docs/USER_MANUAL.*), featured_in_readme tags, and 3 edge-case safety guards.
 - **v0.5.0** (2026-12-22): Parts L-N (v0.5.0): Playwright storyboard capture_engine (mock_routes, DOM boxes, cli_run), Rough.js dual-theme manual_builder (manual --sync --pdf), and cross-agent sync-rules with Windows symlink fallback.
 - **v0.4.0** (2026-12-22): Part K: added 06-ai-safety-guardrails.md, PreToolUse destructive-command force_ask gate, and Pillar 6 supply-chain/AI/privacy auditor checks.
 - **v0.3.1** (2026-12-20): Add 25s TimeoutExpired guard around npm audit in production_auditor.py.
